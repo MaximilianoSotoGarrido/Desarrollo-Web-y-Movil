@@ -1,16 +1,20 @@
 """
-Carga de datos de prueba de OfiExpress.
+Carga de datos de prueba de OfiExpress (restaura el estado inicial).
 
-Inserta en MongoDB el catalogo (datos tomados del frontend del caso 37) y los
-perfiles de cliente que corresponden a los usuarios del Auth Service. Cada
-servicio tiene su propia base de datos; este script respeta esa separacion.
+Inserta en MongoDB el catalogo (datos tomados del frontend del caso 37), los
+usuarios del Auth Service (con la clave en hash scrypt, nunca en texto plano) y
+los perfiles de cliente. Cada servicio tiene su propia base de datos; este
+script respeta esa separacion. Tambien vacia pedidos, pagos y sesiones.
 
-Ejecutar (con los servicios detenidos o encendidos, da igual):
+Ejecutar:
     python seed.py
 """
+import hashlib
+import os
+
 from pymongo import MongoClient
 
-MONGODB_URI = "mongodb://localhost:27017"
+MONGODB_URI = os.getenv("MONGODB_URI", "mongodb://localhost:27017")
 
 # Catalogo de OfiExpress (mismos productos, precios, descripciones e iconos del frontend, caso 37).
 PRODUCTOS = [
@@ -28,11 +32,25 @@ PRODUCTOS = [
      "descripcion": "240 Funciones para estudiantes y profesionales", "icono": "fa-calculator"},
 ]
 
+# Usuarios de prueba (datos ficticios). La clave se guarda solo como hash.
+USUARIOS = [
+    ("ana", "1234", "USR-001", ["cliente"]),
+    ("pedro", "5678", "USR-002", ["cliente"]),
+    ("carla", "oper123", "USR-003", ["operador"]),
+]
+
 # Perfiles de cliente; user_id coincide con los usuarios del Auth Service.
 CLIENTES = [
     {"user_id": "USR-001", "nombre": "Ana Rivas", "email": "ana@correo.cl", "direccion": "Av. Maipu 1234, Maipu"},
     {"user_id": "USR-002", "nombre": "Pedro Soto", "email": "pedro@correo.cl", "direccion": "Los Olmos 456, Maipu"},
 ]
+
+
+def hash_clave(clave):
+    """Mismo formato que usa auth_service.py: scrypt$sal$hash."""
+    sal = os.urandom(16)
+    h = hashlib.scrypt(clave.encode(), salt=sal, n=2**14, r=8, p=1)
+    return f"scrypt${sal.hex()}${h.hex()}"
 
 
 def main():
@@ -43,6 +61,16 @@ def main():
     inv.create_index("sku", unique=True)
     inv.insert_many([dict(p) for p in PRODUCTOS])
     print(f"inventory: {inv.count_documents({})} productos cargados")
+
+    ide = cliente["ofiexpress_identity"]
+    ide["usuarios"].delete_many({})
+    ide["sesiones"].delete_many({})
+    ide["usuarios"].create_index("username", unique=True)
+    ide["usuarios"].insert_many([
+        {"username": u, "password_hash": hash_clave(c), "user_id": uid, "roles": roles}
+        for u, c, uid, roles in USUARIOS
+    ])
+    print(f"auth: {ide['usuarios'].count_documents({})} usuarios cargados (clave en hash scrypt), sesiones vaciadas")
 
     cli = cliente["ofiexpress_clients"]["clientes"]
     cli.delete_many({})
