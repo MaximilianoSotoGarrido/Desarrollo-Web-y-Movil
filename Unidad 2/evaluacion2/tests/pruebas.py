@@ -31,14 +31,14 @@ def main():
     def login(usuario, clave):
         return cli.post(f"{GW}/api/auth/login", json={"username": usuario, "password": clave})
 
-    # --- Catalogo y X-Request-ID
+    # Catalogo y X-Request-ID
     r = cli.get(f"{GW}/api/inventory/productos")
     reg.check("P01", "catalogo publico sin token", r.status_code == 200 and len(r.json()["productos"]) == 6,
               f"status={r.status_code}")
     reg.check("P02", "el gateway devuelve X-Request-ID", r.headers.get("X-Request-ID", "").startswith("REQ-"),
               f"X-Request-ID={r.headers.get('X-Request-ID')}")
 
-    # --- Autenticacion
+    # Autenticacion
     r = cli.get(f"{GW}/api/orders/pedidos")
     reg.check("P03", "ruta protegida sin token rechazada", r.status_code == 401, f"status={r.status_code}")
     r = cli.get(f"{GW}/api/orders/pedidos", headers=bearer("token-inventado-123"))
@@ -58,7 +58,7 @@ def main():
     reg.check("P08", "perfil propio con token", r.status_code == 200 and r.json()["user_id"] == "USR-001",
               f"status={r.status_code}")
 
-    # --- Registro por el gateway (Auth + clients)
+    # Registro por el gateway (Auth y clients)
     nuevo_user = "cli" + uuid.uuid4().hex[:6]
     datos = {"username": nuevo_user, "password": "clave-segura", "nombre": "Cliente Prueba",
              "email": f"{nuevo_user}@correo.cl", "direccion": "Calle Falsa 123", "roles": ["operador"]}
@@ -74,7 +74,7 @@ def main():
     reg.check("P11b", "enviar roles=operador en el registro no da permisos de operador", r.status_code == 403,
               f"status={r.status_code}")
 
-    # --- Pedido, precio oficial e idempotencia
+    # Pedido, precio oficial e idempotencia
     pedido = {"items": [{"sku": "SKU-001", "cantidad": 2}], "idempotency_key": "ana-key-0001"}
     r = cli.post(f"{GW}/api/orders/pedidos", json=pedido, headers=bearer(token_ana))
     body = r.json()
@@ -103,7 +103,7 @@ def main():
     reg.check("P16", "pago no duplicado por reintento (1 pedido y 1 pago en MongoDB)", n_ped == 1 and n_pag == 1,
               f"pedidos={n_ped} pagos={n_pag}")
 
-    # --- Propiedad de pedidos y pagos
+    # Propiedad de pedidos y pagos
     r = cli.get(f"{GW}/api/orders/pedidos/{order_id}", headers=bearer(token_ana))
     reg.check("P17", "consulta de pedido propio", r.status_code == 200, f"status={r.status_code}")
     token_pedro = login("pedro", "5678").json()["access_token"]
@@ -115,7 +115,7 @@ def main():
     r = cli.get(f"{GW}/api/payments/pagos/{order_id}", headers=bearer(token_pedro))
     reg.check("P20", "pago ajeno no se revela (404)", r.status_code == 404, f"status={r.status_code}")
 
-    # --- Rutas internas no publicadas y roles (verbo x rol)
+    # Rutas internas no publicadas y roles (verbo x rol)
     r = cli.post(f"{GW}/api/payments/pagos", json={"order_id": order_id, "user_id": "USR-001", "monto": 1},
                  headers=bearer(token_ana))
     reg.check("P21", "el navegador no puede crear pagos (ruta no publicada, 404)", r.status_code == 404,
@@ -132,7 +132,7 @@ def main():
     r = cli.post(f"{GW}/api/inventory/productos", json=nuevo, headers=bearer(token_carla))
     reg.check("P25", "operador SI puede crear producto (201)", r.status_code == 201, f"status={r.status_code}")
 
-    # --- Stock
+    # Stock
     inv = db["ofiexpress_inventory"]["productos"]
     antes = inv.find_one({"sku": "SKU-006"})["stock"]
     r = cli.post(f"{GW}/api/orders/pedidos",
@@ -142,9 +142,9 @@ def main():
     reg.check("P26", "pedido sin stock rechazado (409) y stock sin cambios", r.status_code == 409 and antes == despues,
               f"status={r.status_code} stock antes={antes} despues={despues}")
     stock_001 = inv.find_one({"sku": "SKU-001"})["stock"]
-    reg.check("P27", "stock de SKU-001 descontado una sola vez (50 - 2 = 48)", stock_001 == 48, f"stock={stock_001}")
+    reg.check("P27", "stock de SKU-001 descontado una sola vez (de 50 a 48)", stock_001 == 48, f"stock={stock_001}")
 
-    # --- Acceso directo a servicios privados (sin pasar por el gateway)
+    # Acceso directo a servicios privados (sin pasar por el gateway)
     r = cli.get("http://127.0.0.1:9000/productos")
     reg.check("P28", "inventory directo sin firma rechazado (403)", r.status_code == 403, f"status={r.status_code}")
     r = cli.get("http://127.0.0.1:9100/pedidos",
@@ -159,7 +159,7 @@ def main():
     reg.check("P31", "graphql directo con identidad inventada rechazado (403)", r.status_code == 403,
               f"status={r.status_code}")
 
-    # --- Politica del administrador de secretos
+    # Politica del administrador de secretos
     r = cli.get("http://127.0.0.1:8200/v1/secret/data/gateway", headers={"X-Vault-Token": "token-falso"})
     reg.check("P32", "secret manager rechaza token inventado (403)", r.status_code == 403, f"status={r.status_code}")
     r = cli.get("http://127.0.0.1:8200/v1/secret/data/gateway",
@@ -167,7 +167,7 @@ def main():
     reg.check("P33", "el token de inventory no puede leer el secreto del gateway (403)", r.status_code == 403,
               f"status={r.status_code}")
 
-    # --- GraphQL
+    # GraphQL
     q = {"query": "{ resumen { productos { sku } pedidos { order_id items { nombre } pago { estado monto } } } }"}
     r = cli.post(f"{GW}/api/graphql", json=q, headers=bearer(token_ana))
     datos = (r.json().get("data") or {}).get("resumen") or {}
@@ -175,7 +175,7 @@ def main():
     p = next((x for x in pedidos if x["order_id"] == order_id), {})
     ok = (r.status_code == 200 and len(datos.get("productos", [])) >= 6 and p.get("pago", {}).get("estado") == "aprobado"
           and p.get("items", [{}])[0].get("nombre") == "Cuaderno Universitario")
-    reg.check("P34", "GraphQL agrega inventory + orders + payments en una consulta", ok,
+    reg.check("P34", "GraphQL agrega inventory, orders y payments en una consulta", ok,
               f"status={r.status_code} pedidos={len(pedidos)} pago={p.get('pago')}")
     r = cli.post(f"{GW}/api/graphql", json=q)
     reg.check("P35", "GraphQL sin token rechazado (401)", r.status_code == 401, f"status={r.status_code}")
@@ -189,7 +189,7 @@ def main():
     reg.check("P37", "GraphQL respeta la propiedad: pedro no ve pedidos de ana", order_id not in ids_pedro,
               f"pedidos de pedro={len(ids_pedro)}")
 
-    # --- Cierre de sesion
+    # Cierre de sesion
     r = cli.post(f"{GW}/api/auth/logout", headers=bearer(token_pedro))
     r2 = cli.get(f"{GW}/api/orders/pedidos", headers=bearer(token_pedro))
     reg.check("P38", "despues de cerrar sesion el token ya no sirve (401)", r.status_code == 200 and r2.status_code == 401,

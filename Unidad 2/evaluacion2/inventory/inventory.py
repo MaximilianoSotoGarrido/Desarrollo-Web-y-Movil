@@ -3,7 +3,7 @@ Servicio privado inventory de OfiExpress.
 
 Autoridad sobre el catalogo y la disponibilidad de utiles de oficina y
 escolares. Solo acepta llamadas firmadas con SU secreto (cabecera
-X-Gateway-Secret); ese secreto lo tienen solo el gateway, orders y graphql,
+X-Gateway-Secret), y ese secreto lo tienen solo el gateway, orders y graphql
 segun la politica del administrador de secretos. Persiste en su propia base de
 datos (ofiexpress_inventory), que ningun otro servicio modifica.
 
@@ -49,7 +49,7 @@ async def lifespan(app: FastAPI):
     client.close()
 
 
-app = FastAPI(title="inventory - OfiExpress", description="Catalogo y disponibilidad de productos.", lifespan=lifespan)
+app = FastAPI(title="inventory OfiExpress", description="Catalogo y disponibilidad de productos.", lifespan=lifespan)
 
 
 def log(rid, mensaje):
@@ -60,7 +60,7 @@ def verify_gateway(x_gateway_secret: str = Header(default=""), x_service_name: s
                    x_request_id: str = Header(default="-")):
     if not _s.compare_digest(x_gateway_secret, SECRETO):
         log(x_request_id, "Firma ausente o invalida, llamada rechazada con 403")
-        raise HTTPException(status_code=403, detail="Solicitud no autorizada; falta firma del gateway")
+        raise HTTPException(status_code=403, detail="Solicitud no autorizada, falta firma del gateway")
     log(x_request_id, f"Firma valida, llamada permitida (origen: {x_service_name})")
 
 
@@ -133,7 +133,7 @@ async def eliminar_producto(sku: str, x_request_id: str = Header(default="-")):
 
 @app.post("/reservar", dependencies=[Depends(verify_gateway)])
 async def reservar_stock(reserva: ReservaIn, x_request_id: str = Header(default="-")):
-    """Descuenta stock de forma condicional; lo invoca solo el servicio orders."""
+    """Descuenta stock solo si alcanza, y lo invoca unicamente el servicio orders."""
     doc = await coll.find_one({"sku": reserva.sku})
     if not doc:
         raise HTTPException(status_code=404, detail="Producto no encontrado")
@@ -151,7 +151,7 @@ async def reservar_stock(reserva: ReservaIn, x_request_id: str = Header(default=
 
 @app.post("/liberar", dependencies=[Depends(verify_gateway)])
 async def liberar_stock(reserva: ReservaIn, x_request_id: str = Header(default="-")):
-    """Devuelve stock reservado; compensa una reserva previa que no se concreto."""
+    """Devuelve el stock reservado cuando un pedido no se pudo completar."""
     res = await coll.update_one({"sku": reserva.sku}, {"$inc": {"stock": reserva.cantidad}})
     if res.matched_count == 0:
         raise HTTPException(status_code=404, detail="Producto no encontrado")

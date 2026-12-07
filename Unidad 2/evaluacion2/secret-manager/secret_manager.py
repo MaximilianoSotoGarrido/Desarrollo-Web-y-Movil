@@ -3,12 +3,12 @@ Administrador de secretos de OfiExpress.
 
 Emula la API KV v2 de HashiCorp Vault que se uso en clases (ruta
 /v1/secret/data/<nombre> y cabecera X-Vault-Token). Se implementa como un
-servicio propio para que la entrega sea reproducible sin instalar Vault; en
+servicio propio para que la entrega se pueda ejecutar sin instalar Vault, y en
 produccion se reemplaza por HashiCorp Vault sin cambiar el contrato.
 
-Cada servicio tiene su propio token y solo puede leer SU secreto (minimo
-privilegio). Los valores vienen del archivo .env generado por generar_env.py;
-no hay valores escritos en el codigo.
+Cada servicio tiene su propio token y solo puede leer su secreto. Los valores
+vienen del archivo .env que crea generar_env.py, por lo que no hay secretos
+escritos en el codigo.
 
 Levantar:
     uvicorn secret_manager:app --host 127.0.0.1 --port 8200
@@ -20,7 +20,7 @@ from fastapi import FastAPI, Header, HTTPException
 
 
 def requerido(nombre):
-    """Lee una variable obligatoria; si falta, el servicio no arranca."""
+    """Lee una variable obligatoria y, si falta, el servicio no arranca."""
     valor = os.getenv(nombre)
     if not valor:
         raise RuntimeError(f"Falta la variable {nombre}. Ejecute generar_env.py y run_all.ps1")
@@ -39,9 +39,9 @@ CLIENTS = requerido("CLIENTS_SECRET")
 PAYMENTS = requerido("PAYMENTS_SECRET")
 GRAPHQL = requerido("GRAPHQL_SECRET")
 
-# Bodega de secretos: cada ruta tiene lo que necesita ese servicio.
-#   - secreto propio: para verificar quien lo llama
-#   - secretos de otros: para firmar las llamadas que el servicio hace
+# Bodega de secretos: cada ruta tiene lo que necesita ese servicio, es decir,
+# su secreto propio para verificar quien lo llama y los secretos de los
+# servicios a los que el llama.
 SECRETOS = {
     "gateway": {
         "auth_introspection_secret": AUTH,
@@ -61,7 +61,7 @@ SECRETOS = {
                 "orders_secret": ORDERS, "payments_secret": PAYMENTS},
 }
 
-# Politica: token de cada servicio -> unica ruta que puede leer.
+# Politica: el token de cada servicio solo abre la ruta de ese servicio.
 POLITICAS = {
     requerido("VAULT_TOKEN_GATEWAY"): "gateway",
     requerido("VAULT_TOKEN_AUTH"): "auth",

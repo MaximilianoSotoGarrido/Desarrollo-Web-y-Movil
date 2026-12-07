@@ -6,12 +6,10 @@ introspeccion. Solo responde a quien presente el secreto compartido con el
 gateway (cabecera X-Gateway-Auth-Secret), de modo que el navegador nunca puede
 llamar directamente a este servicio.
 
-Cambios de la mejora:
-  - Usuarios en MongoDB (ofiexpress_identity), ya no en un diccionario.
-  - Las claves se guardan con hash scrypt y sal aleatoria por usuario;
-    nunca se guarda ni se compara la clave en texto plano.
-  - Las sesiones tambien quedan en MongoDB: sobreviven a un reinicio.
-  - El secreto del gateway se pide al administrador de secretos al arrancar.
+Los usuarios y las sesiones se guardan en MongoDB (ofiexpress_identity), por
+lo que se mantienen despues de un reinicio. Las claves se guardan con hash
+scrypt y una sal distinta por usuario, asi nunca quedan en texto plano. El
+secreto del gateway se pide al administrador de secretos al arrancar.
 
 Levantar:
     uvicorn auth_service:app --host 127.0.0.1 --port 8100

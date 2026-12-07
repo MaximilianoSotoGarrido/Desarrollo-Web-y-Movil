@@ -5,13 +5,11 @@
 // los consulta por sus contratos HTTP internos, firmando con el secreto de cada
 // servicio y propagando la identidad verificada que entrega el API Gateway.
 //
-// Seguridad:
-//  - Solo acepta llamadas que traen SU secreto (X-Gateway-Secret); el navegador
-//    no puede llamarlo directo ni inventar la cabecera de identidad.
-//  - Los secretos se piden al administrador de secretos al arrancar.
-//  - Limite de profundidad de consulta (depthLimit).
-//  - Si payments falla, el campo pago llega en null con un error: la respuesta
-//    no se presenta como completa.
+// Solo acepta llamadas que traen su secreto (X-Gateway-Secret), por lo que el
+// navegador no puede llamarlo directo ni inventar la cabecera de identidad. Los
+// secretos se piden al administrador de secretos al arrancar y las consultas
+// tienen un limite de profundidad. Si payments falla, el campo pago llega en
+// null junto con un error, asi la respuesta no se presenta como completa.
 //
 // Levantar:  node server.js   (escucha en el puerto 8090)
 
@@ -125,7 +123,7 @@ const resolvers = {
     },
   },
   Pedido: {
-    // Estado del pago desde payments; si falla, null + error (respuesta parcial declarada).
+    // Estado del pago desde payments. Si falla, queda en null y se informa el error.
     pago: async (pedido, _a, ctx) => {
       const data = await llamarServicio('payments', `${PAYMENTS_URL}/pagos/${pedido.order_id}`, ctx);
       log(ctx.rid, `payments entrego el pago de ${pedido.order_id}`);

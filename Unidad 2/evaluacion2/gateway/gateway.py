@@ -1,16 +1,18 @@
 """
 API Gateway de OfiExpress.
 
-Unico punto de entrada publico del backend. Responsabilidades:
-  - Distinguir rutas publicas (catalogo, login, registro) de rutas de cliente y
-    de operador, segun la tabla RUTAS (rol x verbo x ruta).
-  - Validar el token del cliente por introspeccion contra el Auth Service.
-  - Obtener los secretos desde el administrador de secretos con su propio token.
-  - Firmar cada llamada interna con el secreto del servicio destino
-    (X-Gateway-Secret) y propagar la identidad verificada; descarta cualquier
-    cabecera de identidad que venga del navegador.
-  - Asignar a cada solicitud un X-Request-ID que viaja a todos los servicios y
-    vuelve al navegador, para relacionar la accion con los logs y la base de datos.
+Es el unico punto de entrada publico del backend. Separa las rutas publicas
+(catalogo, login y registro) de las rutas de cliente y de operador segun la
+tabla RUTAS, y valida el token del cliente consultando al Auth Service.
+
+Pide sus secretos al administrador de secretos con su propio token y firma cada
+llamada interna con el secreto del servicio destino. Ademas propaga solo la
+identidad que el mismo verifico, por lo que ignora cualquier cabecera de
+identidad que venga del navegador.
+
+A cada solicitud le asigna un identificador (X-Request-ID) que viaja a todos los
+servicios y vuelve al navegador, asi se puede seguir una accion en los registros
+y en la base de datos.
 
 Levantar:
     uvicorn gateway:app --host 0.0.0.0 --port 8000
@@ -60,7 +62,7 @@ SERVICIOS = {
 }
 GRAPHQL_URL = os.getenv("GRAPHQL_URL", "http://127.0.0.1:8090")
 
-# Matriz de permisos: (metodo, servicio, prefijo) -> nivel de acceso.
+# Matriz de permisos: cada fila indica metodo, servicio, ruta y nivel de acceso.
 # publico   = sin token (visitante)
 # cliente   = token valido de cualquier rol
 # operador  = token valido con rol operador
@@ -82,7 +84,7 @@ PATRON_RID = re.compile(r"^[A-Za-z0-9-]{6,64}$")
 
 @app.middleware("http")
 async def asignar_request_id(request: Request, call_next):
-    """Usa el X-Request-ID del frontend si es valido; si no, crea uno nuevo."""
+    """Usa el X-Request-ID del frontend si es valido y, si no, crea uno nuevo."""
     rid = request.headers.get("X-Request-ID", "")
     if not PATRON_RID.match(rid):
         rid = "REQ-" + uuid.uuid4().hex[:10].upper()

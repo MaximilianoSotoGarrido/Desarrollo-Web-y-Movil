@@ -22,7 +22,7 @@ SKU = "SKU-003"
 
 def main():
     recuperacion = "--recuperacion" in sys.argv
-    reg = Registro("fallo de payments" + (" - recuperacion" if recuperacion else ""))
+    reg = Registro("recuperacion de payments" if recuperacion else "fallo de payments")
     cli = httpx.Client(timeout=15)
     db = mongo()
     inv = db["ofiexpress_inventory"]["productos"]

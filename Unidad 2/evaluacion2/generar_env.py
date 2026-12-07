@@ -20,7 +20,7 @@ def nuevo():
 
 def main():
     if os.path.exists(RUTA):
-        print(".env ya existe; borrelo si quiere generar secretos nuevos (rotacion).")
+        print(".env ya existe. Borrelo si quiere generar secretos nuevos (rotacion).")
         return
 
     valores = {

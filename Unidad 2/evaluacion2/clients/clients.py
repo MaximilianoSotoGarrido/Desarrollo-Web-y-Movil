@@ -53,7 +53,7 @@ async def lifespan(app: FastAPI):
     client.close()
 
 
-app = FastAPI(title="clients - OfiExpress", description="Perfiles de clientes de OfiExpress.", lifespan=lifespan)
+app = FastAPI(title="clients OfiExpress", description="Perfiles de clientes de OfiExpress.", lifespan=lifespan)
 
 
 def log(rid, mensaje):
@@ -64,7 +64,7 @@ def verify_gateway(x_gateway_secret: str = Header(default=""), x_service_name: s
                    x_request_id: str = Header(default="-")):
     if not _s.compare_digest(x_gateway_secret, SECRETO):
         log(x_request_id, "Firma ausente o invalida, llamada rechazada con 403")
-        raise HTTPException(status_code=403, detail="Solicitud no autorizada; falta firma del gateway")
+        raise HTTPException(status_code=403, detail="Solicitud no autorizada, falta firma del gateway")
     log(x_request_id, f"Firma valida, llamada permitida (origen: {x_service_name})")
 
 
@@ -93,7 +93,7 @@ async def registrar(perfil: RegistroIn, x_request_id: str = Header(default="-"))
 @app.get("/perfil", dependencies=[Depends(verify_gateway)])
 async def mi_perfil(x_authenticated_client: str | None = Header(default=None),
                     x_request_id: str = Header(default="-")):
-    """Entrega solo el perfil del titular autenticado; no permite consultar otros."""
+    """Entrega solo el perfil del titular autenticado, sin permitir consultar otros."""
     if not x_authenticated_client:
         raise HTTPException(status_code=401, detail="Identidad requerida")
     doc = await coll.find_one({"user_id": x_authenticated_client})

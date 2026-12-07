@@ -12,7 +12,7 @@ if (-not (Test-Path $archivoEnv)) {
     exit 1
 }
 
-# Carga las variables del .env en esta sesion; las ventanas hijas las heredan.
+# Carga las variables del .env en esta sesion y las ventanas hijas las heredan.
 Get-Content $archivoEnv | ForEach-Object {
     if ($_ -match '^\s*([A-Z_]+)=(.*)$') {
         Set-Item -Path "Env:$($matches[1])" -Value $matches[2]

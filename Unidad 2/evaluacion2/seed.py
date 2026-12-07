@@ -3,7 +3,7 @@ Carga de datos de prueba de OfiExpress (restaura el estado inicial).
 
 Inserta en MongoDB el catalogo (datos tomados del frontend del caso 37), los
 usuarios del Auth Service (con la clave en hash scrypt, nunca en texto plano) y
-los perfiles de cliente. Cada servicio tiene su propia base de datos; este
+los perfiles de cliente. Cada servicio tiene su propia base de datos y este
 script respeta esa separacion. Tambien vacia pedidos, pagos y sesiones.
 
 Ejecutar:
@@ -39,7 +39,7 @@ USUARIOS = [
     ("carla", "oper123", "USR-003", ["operador"]),
 ]
 
-# Perfiles de cliente; user_id coincide con los usuarios del Auth Service.
+# Perfiles de cliente, cuyo user_id coincide con los usuarios del Auth Service.
 CLIENTES = [
     {"user_id": "USR-001", "nombre": "Ana Rivas", "email": "ana@correo.cl", "direccion": "Av. Maipu 1234, Maipu"},
     {"user_id": "USR-002", "nombre": "Pedro Soto", "email": "pedro@correo.cl", "direccion": "Los Olmos 456, Maipu"},
