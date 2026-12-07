@@ -1,0 +1,10 @@
+Ejecucion: RUN-20261207-185820 (recuperacion de payments)
+Fecha y hora: 2026-12-07 18:58:20 -0300
+Commit: de975db
+Entorno: local Windows, servicios en 127.0.0.1, MongoDB local
+
+[PASS] F04 con payments arriba el mismo pedido se crea (200, pagado) -> status=200 order_id=ORD-ED628E0D X-Request-ID=REQ-3678FD6278
+[PASS] F05 el stock se descuenta una vez -> stock SKU-003 antes=60 despues=59
+[PASS] F06 existe exactamente un pedido con la clave -> pedidos con la clave=1
+
+Resumen: 3/3 PASS, 0 FALLA

@@ -1,0 +1,11 @@
+Ejecucion: RUN-20261207-185832 (persistencia despues de reinicio)
+Fecha y hora: 2026-12-07 18:58:32 -0300
+Commit: de975db
+Entorno: local Windows, servicios en 127.0.0.1, MongoDB local
+
+Datos de la ejecucion anterior RUN-20261207-185805: pedido ORD-A7C6158F
+[PASS] R01 el usuario sigue existiendo y puede iniciar sesion -> status=200
+[PASS] R02 el pedido sigue en orders con el mismo total -> status=200 total=3780
+[PASS] R03 el pago sigue en payments -> status=200
+
+Resumen: 3/3 PASS, 0 FALLA
