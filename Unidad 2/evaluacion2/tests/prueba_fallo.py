@@ -45,7 +45,8 @@ def main():
         reg.check("F04", "con payments arriba el mismo pedido se crea (200, pagado)",
                   r.status_code == 200 and r.json().get("estado") == "pagado",
                   f"status={r.status_code} order_id={r.json().get('order_id')} X-Request-ID={rid}")
-        reg.check("F05", "el stock se descuenta una vez", despues == antes - 1 or r.json().get("reintento"),
+        descontado = antes is not None and despues == antes - 1
+        reg.check("F05", "el stock se descuenta una vez", descontado or r.json().get("reintento") is True,
                   f"stock {SKU} antes={antes} despues={despues}")
         reg.check("F06", "existe exactamente un pedido con la clave", guardado == 1, f"pedidos con la clave={guardado}")
 
