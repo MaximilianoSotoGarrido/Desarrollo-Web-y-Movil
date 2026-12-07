@@ -52,7 +52,17 @@ consistencia (7) y por último evidencia (8 y pruebas).
 
 ## Resultados de las pruebas
 
-Ver `tests/resultados/`. Resumen de la ejecución final: **[COMPLETAR después de ejecutar: RUN-…]**
+Ejecuciones sobre el commit `3f90923` (2026-12-07, zona -03:00, entorno local Windows), en `tests/resultados/`:
+
+| Ejecución | Prueba | Resultado |
+|-----------|--------|-----------|
+| RUN-20261207-034711 | `pruebas.py` (P01–P38) | 39/39 PASS |
+| RUN-20261207-034714 | `prueba_fallo.py` con payments detenido (F01–F03) | 3/3 PASS |
+| RUN-20261207-034727 | `prueba_fallo.py --recuperacion` (F04–F06) | 3/3 PASS |
+| RUN-20261207-034739 | `prueba_persistencia.py` tras reiniciar auth, orders y payments (R01–R03) | 3/3 PASS |
+
+Estas ejecuciones las hizo el mismo equipo que implementó los cambios. Para el video se
+recomienda repetirlas en vivo.
 
 ## Limitaciones pendientes
 

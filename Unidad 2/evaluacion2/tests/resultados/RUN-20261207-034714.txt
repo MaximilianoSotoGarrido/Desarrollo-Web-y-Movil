@@ -1,0 +1,10 @@
+Ejecucion: RUN-20261207-034714 (fallo de payments)
+Fecha y hora: 2026-12-07 03:47:14 -0300
+Commit: 3f90923
+Entorno: local Windows, servicios en 127.0.0.1, MongoDB local
+
+[PASS] F01 con payments caido el pedido responde 502 con mensaje entendible -> status=502 detalle=Servicio de pagos no disponible, intente nuevamente X-Request-ID=REQ-2DC6679C3C
+[PASS] F02 el stock reservado se devuelve (compensacion) -> stock SKU-003 antes=60 despues=60
+[PASS] F03 no queda un pedido a medias en MongoDB -> pedidos con la clave=0
+
+Resumen: 3/3 PASS, 0 FALLA
