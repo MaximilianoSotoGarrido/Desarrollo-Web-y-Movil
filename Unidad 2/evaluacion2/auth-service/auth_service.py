@@ -19,6 +19,7 @@ from datetime import datetime, timedelta, timezone
 import hashlib
 import os
 import secrets
+from typing import Any
 
 import httpx
 from fastapi import FastAPI, HTTPException, Header
@@ -32,10 +33,10 @@ VAULT_TOKEN = os.getenv("VAULT_TOKEN_AUTH", "")
 
 TOKEN_LIFETIME_MINUTES = 15
 
-client = None
-usuarios = None
-sesiones = None
-AUTH_INTROSPECTION_SECRET = None
+client: Any = None
+usuarios: Any = None
+sesiones: Any = None
+AUTH_INTROSPECTION_SECRET: str = ""
 
 
 def hash_clave(clave: str, sal: bytes | None = None) -> str:

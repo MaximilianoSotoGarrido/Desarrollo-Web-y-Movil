@@ -12,6 +12,7 @@ Levantar:
 """
 import os
 import secrets as _s
+from typing import Any
 from contextlib import asynccontextmanager
 
 import httpx
@@ -24,9 +25,9 @@ DB_NAME = "ofiexpress_inventory"
 VAULT_ADDR = os.getenv("VAULT_ADDR", "http://127.0.0.1:8200")
 VAULT_TOKEN = os.getenv("VAULT_TOKEN_INVENTORY", "")
 
-client: AsyncIOMotorClient | None = None
-coll = None
-SECRETO = None
+client: Any = None
+coll: Any = None
+SECRETO: str = ""
 
 
 async def cargar_secretos():

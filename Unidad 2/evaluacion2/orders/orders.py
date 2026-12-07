@@ -17,7 +17,7 @@ import os
 import secrets as _s
 import uuid
 from contextlib import asynccontextmanager
-from typing import List
+from typing import Any, List
 
 import httpx
 from fastapi import FastAPI, Header, HTTPException, Depends
@@ -31,9 +31,9 @@ VAULT_TOKEN = os.getenv("VAULT_TOKEN_ORDERS", "")
 INVENTORY_URL = os.getenv("INVENTORY_URL", "http://127.0.0.1:9000")
 PAYMENTS_URL = os.getenv("PAYMENTS_URL", "http://127.0.0.1:9300")
 
-client: AsyncIOMotorClient | None = None
-coll = None
-SECRETOS = {}
+client: Any = None
+coll: Any = None
+SECRETOS: dict = {}
 
 
 async def cargar_secretos():
