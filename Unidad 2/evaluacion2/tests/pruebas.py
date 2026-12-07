@@ -15,7 +15,7 @@ import uuid
 
 import httpx
 
-from comun import GW, Registro, leer_env, mongo
+from comun import GW, Registro, leer_env, mongo, stock_de
 
 
 def bearer(token):
@@ -133,15 +133,14 @@ def main():
     reg.check("P25", "operador SI puede crear producto (201)", r.status_code == 201, f"status={r.status_code}")
 
     # Stock
-    inv = db["ofiexpress_inventory"]["productos"]
-    antes = inv.find_one({"sku": "SKU-006"})["stock"]
+    antes = stock_de(db, "SKU-006")
     r = cli.post(f"{GW}/api/orders/pedidos",
                  json={"items": [{"sku": "SKU-006", "cantidad": 99999}], "idempotency_key": "ana-key-stock"},
                  headers=bearer(token_ana))
-    despues = inv.find_one({"sku": "SKU-006"})["stock"]
+    despues = stock_de(db, "SKU-006")
     reg.check("P26", "pedido sin stock rechazado (409) y stock sin cambios", r.status_code == 409 and antes == despues,
               f"status={r.status_code} stock antes={antes} despues={despues}")
-    stock_001 = inv.find_one({"sku": "SKU-001"})["stock"]
+    stock_001 = stock_de(db, "SKU-001")
     reg.check("P27", "stock de SKU-001 descontado una sola vez (de 50 a 48)", stock_001 == 48, f"stock={stock_001}")
 
     # Acceso directo a servicios privados (sin pasar por el gateway)

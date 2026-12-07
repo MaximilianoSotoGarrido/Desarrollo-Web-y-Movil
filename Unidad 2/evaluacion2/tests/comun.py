@@ -31,6 +31,12 @@ def mongo():
     return MongoClient(leer_env().get("MONGODB_URI", "mongodb://localhost:27017"))
 
 
+def stock_de(db, sku):
+    """Lee el stock de un producto directo en MongoDB. Si no existe devuelve None."""
+    doc = db["ofiexpress_inventory"]["productos"].find_one({"sku": sku})
+    return doc["stock"] if doc else None
+
+
 def commit_actual():
     try:
         return subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=BASE,

@@ -14,7 +14,7 @@ import sys
 
 import httpx
 
-from comun import GW, Registro, mongo
+from comun import GW, Registro, mongo, stock_de
 
 CLAVE = "ana-key-fallo-pagos"
 SKU = "SKU-003"
@@ -25,14 +25,13 @@ def main():
     reg = Registro("recuperacion de payments" if recuperacion else "fallo de payments")
     cli = httpx.Client(timeout=15)
     db = mongo()
-    inv = db["ofiexpress_inventory"]["productos"]
     pedidos = db["ofiexpress_orders"]["pedidos"]
 
     token = cli.post(f"{GW}/api/auth/login", json={"username": "ana", "password": "1234"}).json()["access_token"]
-    antes = inv.find_one({"sku": SKU})["stock"]
+    antes = stock_de(db, SKU)
     r = cli.post(f"{GW}/api/orders/pedidos", json={"items": [{"sku": SKU, "cantidad": 1}], "idempotency_key": CLAVE},
                  headers={"Authorization": f"Bearer {token}"})
-    despues = inv.find_one({"sku": SKU})["stock"]
+    despues = stock_de(db, SKU)
     guardado = pedidos.count_documents({"user_id": "USR-001", "idempotency_key": CLAVE})
     rid = r.headers.get("X-Request-ID")
 
