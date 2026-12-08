@@ -1,149 +1,251 @@
-# Informe Evaluación 3: integración frontend y backend con evidencias
+# Informe Evaluación 3: integración frontend y backend con validación basada en evidencias
 
 **Integrante:** Maximiliano Soto Garrido, único integrante  
 **Sección y equipo:** Sección 1, equipo XPL19  
 **Caso:** 37, papelería OfiExpress  
-**Repositorio:** MaximilianoSotoGarrido/Desarrollo-Web-y-Movil, rama evaluacion3  
-**Versión final evaluada:** commit b5ddde3  
-**Fecha de las ejecuciones:** 2026-12-08, zona horaria de Chile (UTC menos 3 horas)
+**Rama y versión final:** evaluacion3, commit b5ddde3  
+**Docente:** Ernesto Vivanco
 
 ## 1. Caso y alcance
 
-OfiExpress vende útiles de oficina y escolares. El objetivo de esta evaluación es demostrar qué recorridos del cliente funcionan de punta a punta, desde la página web hasta los servicios del backend y la base de datos, y con qué evidencia se sostiene cada conclusión.
+OfiExpress es una papelería que vende útiles de oficina y escolares (caso 37). Esta evaluación integra el frontend responsivo con el backend seguro construido en la Unidad 2 y demuestra, con evidencias, qué recorridos funcionan de punta a punta, bajo qué condiciones y con qué límites.
 
 Se validaron 6 flujos desde el frontend: consultar catálogo, iniciar sesión, comprar productos, ver mis pedidos con su pago, ver mi perfil y cerrar sesión. Otros 2 flujos no tienen pantalla y se validaron solo por API: el registro de clientes y la administración de productos por el operador.
 
-Los 3 recorridos críticos son consultar catálogo, porque es la lectura que ve todo visitante, comprar productos, porque cambia stock, pedidos y pagos, y ver mis pedidos con su pago, porque es un acceso protegido que junta datos de 3 servicios.
+Los 3 recorridos críticos elegidos son consultar catálogo, porque es la lectura que ve todo visitante, comprar productos, porque cambia stock, pedidos y pagos, y ver mis pedidos con su pago, porque es un acceso protegido que junta datos de 3 servicios. Entre los 3 cubren lectura, cambio persistente de estado y acceso protegido, y pasan por inventory, orders, clients y payments.
 
-## 2. Línea base (estado inicial)
+### Inventario de flujos
 
-**Backend al inicio:** versión 151e0e3 de la rama main, con la mejora de la Evaluación 2 ya aplicada (claves con hash, secretos por servicio, propiedad de pedidos y pagos, compensación ante fallos y código de seguimiento X-Request-ID).
 
-**Frontend al inicio:** la página Productos ya llamaba al API Gateway para el catálogo, el inicio de sesión y la creación de pedidos. Faltaba ver los pedidos propios, el estado del pago, el perfil, cerrar sesión, mostrar el código de seguimiento y manejar la sesión expirada. No había ninguna pantalla que usara GraphQL.
+**Tabla 1 “Inventario de flujos del caso”**
 
-**Problemas conocidos al inicio:** ninguna pantalla mostraba información de payments ni de clients, y un error del gateway no dejaba un código con el cual buscar la solicitud en los registros.
+| Flujo | Requisito y objetivo | Rol y pantalla | Servicios | Datos afectados | Criticidad | Estado inicial | Criterios |
+|---|---|---|---|---|---|---|---|
+| F01 | R01 Consultar catálogo: ver productos y precios | Visitante, Productos | Gateway e inventory | Lectura de productos | Alta, es la entrada de toda compra | Integrado | CA01 y CA02 |
+| F02 | R02 Iniciar sesión: obtener un token | Cliente, ventana Acceder | Gateway y Auth Service | Crea una sesión | Alta, sin sesión no hay compra | Integrado | CA03 |
+| F03 | R03 Comprar productos: confirmar un pedido pagado | Cliente, Productos | Gateway, Auth, orders, inventory y payments | Stock, pedido y pago | Muy alta, afecta dinero y stock | Integrado sin código de seguimiento | CA04 a CA08 |
+| F04 | R04 Ver mis pedidos con su pago | Cliente, Mi cuenta | Gateway, Auth y GraphQL (orders, inventory y payments) | Solo lectura | Alta, expone datos personales y de pago | No integrado | CA09 a CA12 |
+| F05 | R05 Ver mi perfil | Cliente, Mi cuenta | Gateway y clients | Lectura del perfil | Media | No integrado | CA13 |
+| F06 | R06 Cerrar sesión | Cliente, Mi cuenta | Gateway y Auth Service | Elimina la sesión | Media | No integrado | CA14 |
+| F07 | R07 Registrarse | Visitante, sin pantalla | Gateway, Auth y clients | Crea usuario y perfil | Media | Solo API | Regresión |
+| F08 | R08 Administrar productos | Operador, sin pantalla | Gateway e inventory | Crea, edita y elimina productos | Media | Solo API | Regresión |
 
-## 3. Entorno y reproducción
+*Fuente: elaboración propia.*
 
-**Sistema:** Windows 11, Python 3.14, Node.js 24, MongoDB 9 local, Apache de XAMPP para el frontend.  
+La única dependencia externa es la pasarela de pago del flujo F03, que en este proyecto es un doble de prueba. El criterio CA15 cubre la versión móvil de los 3 recorridos críticos.
+
+### Componentes condicionales
+
+La solución de la Unidad 2 no usa analítica ni gRPC en los flujos del cliente. La mensajería STOMP existe como un productor y un consumidor separados y no forma parte de estos recorridos. Por eso se mantienen fuera del alcance de esta evaluación y se declaran como límite, sin conclusiones sobre ellos.
+
+## 2. Línea base y entorno
+
+### Estado inicial
+
+**Backend:** versión 151e0e3 de la rama main, con la mejora de la Evaluación 2 ya aplicada: claves con hash, secretos por servicio, propiedad de pedidos y pagos, compensación ante fallos y código de seguimiento X-Request-ID.  
+**Frontend:** la página Productos ya llamaba al API Gateway para el catálogo, el inicio de sesión y la creación de pedidos. Faltaba ver los pedidos propios, el estado del pago, el perfil, cerrar sesión, mostrar el código de seguimiento y manejar la sesión expirada. Ninguna pantalla usaba GraphQL.  
+**Problemas conocidos:** ninguna pantalla mostraba información de payments ni de clients, y un error del gateway no dejaba un código para buscar la solicitud en los registros.  
+### Ficha del entorno
+
+**Sistema:** Windows 11, Python 3.14, Node.js 24, MongoDB 9 local y Apache de XAMPP para el frontend.  
 **Frontend:** carpeta Unidad 1/Semana 2, copiada en C:\xampp\htdocs\Semana 2 y abierta en http://localhost/semana%202/productos.php.  
 **Backend:** carpeta Unidad 2/evaluacion2. Se instala con pip install -r requirements.txt y npm.cmd install en graphql-gateway, y se configura con python generar_env.py, que crea secretos nuevos sin dejarlos en el código.  
-**Inicio:** powershell -ExecutionPolicy Bypass -File .\run_all.ps1, que levanta los 8 servicios en orden.  
-**Datos de prueba y restauración:** python seed.py deja el estado inicial: 6 productos (el cuaderno con stock 50 y la calculadora con 20), los usuarios ana y pedro con rol cliente, carla con rol operador, y sin pedidos ni pagos.  
-**Navegador:** panel de navegador Chromium, en escritorio con ventana de 1280 x 800 y en móvil emulado con 375 x 812.
-
-**Clasificación de componentes:**
+**Inicio:** powershell -ExecutionPolicy Bypass -File .\run_all.ps1 levanta los 8 servicios en orden.  
+**Datos de prueba y restauración:** python seed.py deja el estado inicial: 6 productos (el cuaderno con stock 50 y la calculadora con 20), ana y pedro con rol cliente, carla con rol operador, y sin pedidos ni pagos.  
+**Navegador:** panel de navegador Chromium, en escritorio con ventana de 1280 x 800 y en móvil emulado con 375 x 812.  
+### Clasificación de componentes
 
 **Reales:** API Gateway, Auth Service, inventory, orders, clients, payments, GraphQL Gateway y MongoDB.  
 **Simulado propio:** el administrador de secretos imita la API de HashiCorp Vault sin ser Vault.  
 **Doble de prueba:** la pasarela de pago dentro de payments aprueba si la credencial existe y el monto es válido. Las conclusiones de pago se limitan a ese contrato simulado.  
-**Analítica y gRPC:** la solución de la Unidad 2 no los usa en los flujos del cliente. La mensajería STOMP existe como productor y consumidor separados y no forma parte de estos recorridos, por lo que queda fuera del alcance.
+### Recorrido de las solicitudes
 
-**Recorrido de una solicitud:** la página llama al API Gateway con un código de seguimiento. El gateway pide sus secretos al administrador de secretos y, si la ruta es protegida, pide al Auth Service que valide el token. Luego firma la llamada con el secreto del servicio destino. Ese servicio verifica la firma, lee o escribe en su base de MongoDB y, si corresponde, llama a otros servicios con el mismo código. Para ver los pedidos, el gateway envía la consulta al GraphQL Gateway, que junta orders, inventory y payments.
+La página llama al API Gateway con un código de seguimiento. El gateway pide sus secretos al administrador de secretos y, si la ruta es protegida, pide al Auth Service que valide el token. Luego firma la llamada con el secreto del servicio destino, que verifica la firma, lee o escribe en su base de MongoDB y, si corresponde, llama a otros servicios con el mismo código. Para ver los pedidos, el gateway envía la consulta al GraphQL Gateway, que junta orders, inventory y payments.
 
-## 4. Inventario de flujos
 
-**F01 Consultar catálogo.** Requisito R01. Objetivo: ver productos y precios. Rol: visitante. Pantalla: Productos. Servicios: gateway e inventory por HTTP. Datos: lectura de productos. Criticidad alta, porque es la entrada de toda compra. Estado inicial: integrado. Dependencia externa: ninguna. Criterios: CA01 y CA02.
+**Figura 1 “Recorrido de las solicitudes de OfiExpress”**
 
-**F02 Iniciar sesión.** Requisito R02. Objetivo: obtener un token. Rol: cliente. Pantalla: ventana Acceder. Servicios: gateway y Auth Service. Datos: crea una sesión. Criticidad alta, porque sin sesión no hay compra. Estado inicial: integrado. Criterio: CA03.
+![Figura 1 “Recorrido de las solicitudes de OfiExpress”](diagrama_recorrido.png)
 
-**F03 Comprar productos.** Requisito R03. Objetivo: confirmar un pedido pagado. Rol: cliente. Pantalla: Productos. Servicios: gateway, Auth Service, orders, inventory y payments. Datos: descuenta stock, crea pedido y pago. Criticidad muy alta, porque un fallo afecta dinero y stock. Estado inicial: integrado sin código de seguimiento. Dependencia externa: pasarela de pago simulada. Criterios: CA04 a CA08.
+*Fuente: elaboración propia a partir del código de la versión b5ddde3.*
 
-**F04 Ver mis pedidos con su pago.** Requisito R04. Objetivo: revisar pedidos y su pago. Rol: cliente. Pantalla: Mi cuenta. Servicios: gateway, Auth Service y GraphQL Gateway, que junta orders, inventory y payments. Datos: solo lectura. Criticidad alta, porque expone datos personales y de pago. Estado inicial: no integrado. Criterios: CA09 a CA12.
+## 3. Criterios y protocolo de pruebas
 
-**F05 Ver mi perfil.** Requisito R05. Rol: cliente. Pantalla: Mi cuenta. Servicios: gateway y clients. Datos: lectura del perfil. Criticidad media. Estado inicial: no integrado. Criterio: CA13.
+Los criterios y las pruebas están en protocolo_pruebas.md. Ese protocolo se escribió y se guardó en git (commit 3e523b3, a las 19:55) antes de la primera ejecución (19:56), así los criterios no se ajustaron al resultado. Después no se cambió ningún criterio.
 
-**F06 Cerrar sesión.** Requisito R06. Rol: cliente. Pantalla: Mi cuenta. Servicios: gateway y Auth Service. Datos: elimina la sesión. Criticidad media. Estado inicial: no integrado. Criterio: CA14.
+Cada prueba se verifica combinando 3 fuentes: lo que muestra la página, los registros de cada servicio buscados por el código de seguimiento y una lectura de MongoDB hecha aparte de la pantalla. No se fijaron objetivos de tiempo ni de carga, por lo que no se sacan conclusiones de rendimiento.
 
-**F07 Registrarse.** Requisito R07. Rol: visitante. Sin pantalla. Servicios: gateway, Auth Service y clients. Validado solo por API en la regresión.
+### Criterios de aceptación
 
-**F08 Administrar productos.** Requisito R08. Rol: operador. Sin pantalla. Servicios: gateway e inventory. Validado solo por API en la regresión.
+**CA01 (F01):** la página muestra los 6 productos que entrega inventory con su precio.  
+**CA02 (F01):** si inventory no responde, la página muestra un error con un botón para reintentar y no queda en blanco.  
+**CA03 (F02):** con clave incorrecta se muestra un error y no se guarda sesión.  
+**CA04 (F03):** sin sesión, el pedido se rechaza con un mensaje y los productos del pedido se mantienen.  
+**CA05 (F03):** con sesión, el pedido de 2 cuadernos queda pagado por $3.780, se guarda con el mismo código de seguimiento que muestra la página y el stock baja de 50 a 48.  
+**CA06 (F03):** si se piden más unidades que el stock, el pedido se rechaza y el stock no cambia.  
+**CA07 (F03):** si payments no responde, la página muestra un error, el stock no cambia y no se guarda el pedido.  
+**CA08 (F03):** al reintentar cuando payments vuelve, se crea un solo pedido y un solo pago.  
+**CA09 (F04):** Mi cuenta muestra los pedidos con el nombre de cada producto y el estado de su pago, en una sola consulta GraphQL a 3 servicios.  
+**CA10 (F04):** sin sesión, Mi cuenta muestra un aviso y no muestra datos.  
+**CA11 (F04):** otro cliente no ve los pedidos de ana.  
+**CA12 (F04):** si payments no responde, los pedidos se muestran con “Pago no disponible” y un aviso de información incompleta.  
+**CA13 (F05):** Mi cuenta muestra nombre, correo y dirección del cliente con sesión.  
+**CA14 (F06):** al cerrar sesión, el token queda revocado y la página vuelve al aviso.  
+**CA15 (F01, F03 y F04):** los recorridos críticos funcionan igual en escritorio (1280 x 800) y en móvil emulado (375 x 812).  
+### Fichas de prueba
 
-## 5. Criterios y protocolo
 
-Los criterios de aceptación CA01 a CA15 y las pruebas P01 a P16 están en protocolo_pruebas.md. Ese protocolo se escribió y se guardó en git (commit 3e523b3) antes de la primera ejecución, así los criterios no se ajustaron al resultado. Después no se cambió ningún criterio.
+**Tabla 2 “Fichas de las pruebas planificadas”**
 
-Cada prueba se verifica combinando 3 fuentes: lo que muestra la página, los registros de cada servicio buscados por el código de seguimiento y una lectura de MongoDB hecha aparte de la pantalla.
+| Prueba | Criterio | Precondiciones | Procedimiento | Resultado esperado | Verificación | Restauración |
+|---|---|---|---|---|---|---|
+| P01 | CA01 | Estado inicial, todos los servicios arriba, visitante | Abrir Productos | 6 productos con precio | Página y registro de inventory | No cambia datos |
+| P02 | CA02 | Inventory detenido | Abrir Productos y luego Reintentar con inventory arriba | Error con Reintentar y luego 6 productos | Página y 502 en el gateway | Levantar inventory |
+| P03 | CA03 | Visitante | Acceder con ana y clave incorrecta | Error y sin token | Página y registro de Auth | No cambia datos |
+| P04 | CA04 | Sin sesión, catálogo cargado | Agregar 2 cuadernos y confirmar | 401 y pedido conservado | Página y gateway | No cambia datos |
+| P05 | CA05 | Pedido de P04 en el panel, cuaderno con stock 50 | Acceder con ana y 1234 y confirmar | Pagado por $3.780, stock 48 | Página, 5 servicios y MongoDB | python seed.py |
+| P06 | CA06 | Sesión de ana, calculadora con stock 20 | Pedir 21 calculadoras | Rechazo y stock 20 | Página y MongoDB | No cambia datos |
+| P07 | CA07 | Sesión de ana, payments detenido | Confirmar 1 set de lápices | Error, stock igual, sin pedido | Página, orders, inventory y MongoDB | Levantar payments |
+| P08 | CA08 | P07 recién ejecutada, payments arriba | Confirmar de nuevo | 1 pedido y 1 pago | Página y MongoDB | python seed.py |
+| P09 | CA09 | Sesión de ana con pedidos | Abrir Mi cuenta | Pedidos con nombre y pago | Página y registros de GraphQL y 3 servicios | No cambia datos |
+| P10 | CA10 | Sin sesión | Abrir Mi cuenta | Aviso sin datos | Página | No cambia datos |
+| P11 | CA11 | Pedro sin pedidos, ana con pedidos | Acceder con pedro y abrir Mi cuenta | Sin pedidos de ana | Página, orders y MongoDB | No cambia datos |
+| P12 | CA12 | Sesión de ana, payments detenido | Actualizar Mis pedidos | Pago no disponible y aviso | Página y registro de GraphQL | Levantar payments |
+| P13 | CA13 | Sesión de ana | Abrir Mi cuenta | Nombre, correo y dirección | Página, clients y MongoDB | No cambia datos |
+| P14 | CA14 | Sesión de ana | Cerrar sesión y reutilizar el token anterior | Aviso y 401 con el token anterior | Página, Auth y MongoDB | Iniciar sesión de nuevo |
+| P15 | CA15 | Móvil emulado, estado inicial nuevo | Repetir P01, P05 y P09 | Igual que en escritorio, sin desplazamiento horizontal | Página, capturas, registros y MongoDB | python seed.py |
+| P16 | Regresión | Estado inicial, todos los servicios | Ejecutar tests/pruebas.py | 39 comprobaciones aprobadas | Archivo de resultados | python seed.py |
 
-No se fijaron objetivos de tiempo ni de carga, por lo que este informe no saca conclusiones de rendimiento.
+*Fuente: elaboración propia.*
 
-## 6. Estrategia de integración y bitácora
+## 4. Estrategia de integración
 
-Se integró por incrementos, partiendo del flujo que ya existía y agregando primero lo común a todas las pantallas.
+Se integró por incrementos, partiendo del flujo que ya existía y agregando primero lo común a todas las pantallas. Antes de cada incremento se revisaron los contratos que usa la página: rutas, verbos, campos y errores del gateway, y el esquema GraphQL del GraphQL Gateway.
 
-**Incremento 1 (commit 2c56414):** se creó js/api.js, que hace todas las llamadas al gateway, agrega el token si hay sesión y envía un código de seguimiento WEB-... que el gateway propaga a todos los servicios. Se creó la página Mi cuenta con perfil, pedidos por GraphQL y cierre de sesión, y se agregó el enlace en el menú de todas las páginas. Diferencias de contrato encontradas: en GraphQL el nombre del producto y el pago pueden llegar vacíos si un servicio falla, así que la página muestra "Producto" y "Pago no disponible" en lugar de romperse. Además, un 401 con sesión guardada ahora borra la sesión del navegador, para tratar la sesión expirada. Pruebas: P01 a P14 en RUN01.
 
-**Incremento 2 (commit b5ddde3):** corrección de las incidencias INC01 e INC02 encontradas en RUN01. Pruebas: repetición en RUN04 y regresión del backend en RUN03.
+**Tabla 3 “Bitácora de integración”**
 
-## 7. Registro de ejecuciones
+| Incremento | Fecha y versión | Flujos | Diferencia de contrato | Cambio realizado | Prueba | Estado | Siguiente acción |
+|---|---|---|---|---|---|---|---|
+| 1 | 2026-12-08, commit 2c56414 | F03 a F06 | En GraphQL el nombre del producto y el pago pueden llegar vacíos si un servicio falla, y un 401 con sesión guardada indica sesión expirada | js/api.js común con token y código de seguimiento, página Mi cuenta con perfil, pedidos por GraphQL y cierre de sesión, y textos “Producto” y “Pago no disponible” cuando faltan datos | P01 a P14 (RUN01) | Aprobado con 2 incidencias | Corregir INC01 e INC02 |
+| 2 | 2026-12-08, commit b5ddde3 | F03 | Ninguna | Nueva clave de reintento al cambiar el carrito y mensaje de error sin repetir | P06 a P08 (RUN04), P15 (RUN02) y P16 (RUN03) | Aprobado | Ninguna |
 
-**RUN01:** escritorio 1280 x 800, versión 3e523b3 (mismo código que 2c56414 más el protocolo), desde estado inicial. Pruebas P01 a P14. Evidencias E01 a E15. Resultado: 14 de 14 aprobadas, con 2 incidencias observadas fuera de los criterios.
+*Fuente: elaboración propia.*
 
-**RUN02:** móvil emulado 375 x 812, versión b5ddde3, desde un estado inicial nuevo. Prueba P15, que repite P01, P05 y P09. Evidencias E16 a E18 con capturas. Resultado: aprobada.
+## 5. Resultados
 
-**RUN03:** regresión del backend con tests/pruebas.py, versión b5ddde3, desde estado inicial. Prueba P16. Evidencia E20. Resultado: 39 de 39 comprobaciones aprobadas.
+### Registro de ejecuciones
 
-**RUN04:** escritorio, versión b5ddde3. Repetición de P06, P07 y P08 para comprobar la corrección de INC01 e INC02. Evidencia E19. Resultado: aprobada.
 
-Los recorridos críticos se ejecutaron 2 veces desde un estado inicial controlado: compra y mis pedidos en RUN01 y en RUN02, y catálogo en RUN01 y en RUN02. No hubo resultados intermitentes.
+**Tabla 4 “Ejecuciones realizadas”**
 
-El detalle de cada ejecución está en la carpeta evidencias, con fecha, hora, versión, navegador, ventana, ejecutor, lo observado, los registros por código de seguimiento y la lectura de MongoDB. El índice está en evidencias/indice.md.
+| Ejecución | Fecha y hora | Versión | Entorno y ventana | Pruebas | Evidencias | Resultado |
+|---|---|---|---|---|---|---|
+| RUN01 | 2026-12-08, 19:56 a 19:59 | 3e523b3 (código de 2c56414 más el protocolo) | Local, escritorio 1280 x 800 | P01 a P14 | E01 a E15 | 14 de 14 aprobadas, 2 incidencias |
+| RUN02 | 2026-12-08, 20:00 a 20:01 | b5ddde3 | Local, móvil emulado 375 x 812 | P15 | E16 a E18 y 3 capturas | Aprobada |
+| RUN04 | 2026-12-08, 20:01 | b5ddde3 | Local, escritorio 1280 x 800 | P06 a P08 repetidas | E19 | Aprobada |
+| RUN03 | 2026-12-08, 20:01 | b5ddde3 | Local, sin navegador | P16 | E20 | 39 de 39 aprobadas |
 
-## 8. Resultados por prueba
+*Fuente: elaboración propia.*
 
-**P01 catálogo:** aprobada. La página muestra los 6 productos y el registro de inventory confirma la consulta (E01).  
-**P02 catálogo con inventory caído:** aprobada. Aparece "No se pudo cargar el catálogo." con Reintentar, y al levantar inventory el reintento carga los 6 productos (E02 y E03).  
-**P03 clave incorrecta:** aprobada. Mensaje de error y sin token guardado (E04).  
-**P04 compra sin sesión:** aprobada. El gateway responde 401 y el pedido se mantiene en el panel (E05).  
-**P05 compra con sesión:** aprobada. Pedido de $3.780 pagado, guardado con el mismo código que muestra la página, y stock del cuaderno de 50 a 48 (E06).  
-**P06 más unidades que el stock:** aprobada. Mensaje de stock insuficiente, stock de la calculadora sigue en 20 y no se crea pedido (E07).  
-**P07 compra con payments caído:** aprobada. Mensaje de error, inventory registra el descuento y la devolución, el stock vuelve a 60 y no se guarda el pedido (E08).  
-**P08 reintento con payments de vuelta:** aprobada. Se crea un solo pedido y un solo pago (E09).  
-**P09 mis pedidos con su pago:** aprobada. Una consulta GraphQL trae pedidos de orders, nombres de inventory y pagos de payments (E10).  
-**P10 Mi cuenta sin sesión:** aprobada. Aviso y sin datos (E14).  
-**P11 pedidos ajenos:** aprobada. Pedro no ve los 2 pedidos de ana (E15).  
-**P12 mis pedidos con payments caído:** aprobada. Pedidos con "Pago no disponible" y aviso de información incompleta (E12).  
-**P13 perfil:** aprobada (E11).  
-**P14 cerrar sesión:** aprobada. El token anterior queda rechazado con 401 (E13).  
-**P15 móvil:** aprobada. Catálogo, compra y mis pedidos funcionan en 375 x 812 sin desplazamiento horizontal (E16 a E18).  
-**P16 regresión del backend:** aprobada, 39 de 39 (E20). Además cubre acceso directo a servicios privados, roles de operador, pagos ajenos, registro, límite de profundidad de GraphQL y política del administrador de secretos.
+Todas las horas son de Chile (UTC menos 3 horas) y corresponden al registro de cada evidencia. RUN02 y RUN03 partieron de un estado inicial nuevo con python seed.py. Los recorridos críticos se ejecutaron 2 veces desde un estado inicial controlado, en RUN01 y en RUN02, y no hubo resultados intermitentes.
 
-## 9. Incidencias y correcciones
+Cada archivo de evidencia trae fecha, hora, versión, navegador, ventana, ejecutor, lo que mostró la página, los registros de los servicios con el mismo código de seguimiento y la lectura de MongoDB. El índice está en evidencias/indice.md.
 
-**INC01 Clave de reintento reutilizada.** Origen: RUN01, evidencia E08. Síntoma: después de un pedido rechazado por stock se cambió el contenido del pedido y la página siguió usando la misma clave de reintento (WEB-1796770666518). Impacto: si un envío anterior se hubiera guardado sin que llegara la respuesta, el servidor devolvería el pedido viejo aunque el carrito fuera otro. Prioridad alta, porque afecta compras. Causa confirmada: en productos.js la clave solo se borraba al tener éxito y no al cambiar el carrito. Corrección: la clave se borra al agregar, quitar o cambiar la cantidad de un producto (commit b5ddde3). Nueva ejecución: RUN04, evidencia E19, donde la clave queda vacía al cambiar el carrito y el pedido nuevo se guarda con una clave distinta. Regresión: RUN03 aprobada. Estado final: cerrada.
+### Resultados por prueba
 
-**INC02 Mensaje de error repetido.** Origen: RUN01, evidencia E08. Síntoma: el mensaje decía "intente nuevamente" 2 veces, porque el backend ya lo incluía y la página lo volvía a agregar. Impacto bajo, solo de claridad. Corrección: la página ahora agrega "Tu pedido se mantiene en el panel." (commit b5ddde3). Nueva ejecución: RUN04, evidencia E19. Estado final: cerrada.
 
-**Observación sin corregir:** cuando un servicio está detenido, el mensaje de error tarda varios segundos en aparecer (entre 2 y 9 segundos según la prueba). Hipótesis no confirmada: Windows reintenta la conexión al puerto cerrado antes de informar el error. No se fijó un objetivo de tiempo, así que queda como acción pendiente y no como fallo.
+**Tabla 5 “Resultado observado de cada prueba”**
 
-## 10. Indicadores
+| Prueba | Resultado | Lo observado | Evidencia |
+|---|---|---|---|
+| P01 | Aprobada | 6 productos en pantalla y consulta registrada en inventory | E01 |
+| P02 | Aprobada | “No se pudo cargar el catálogo.” con Reintentar y luego 6 productos | E02 y E03 |
+| P03 | Aprobada | Error de credenciales y sin token guardado | E04 |
+| P04 | Aprobada | 401 del gateway y pedido conservado en el panel | E05 |
+| P05 | Aprobada | Pedido ORD-30D42413 pagado por $3.780, mismo código en 5 servicios y en MongoDB, stock de 50 a 48 | E06 |
+| P06 | Aprobada | Stock insuficiente, calculadora sigue en 20 y sin pedido | E07 |
+| P07 | Aprobada | Error de pagos, stock descontado y devuelto (60), sin pedido | E08 |
+| P08 | Aprobada | 1 pedido (ORD-765A19F0) y 1 pago | E09 |
+| P09 | Aprobada | 2 pedidos con nombre desde inventory y pago desde payments | E10 |
+| P10 | Aprobada | Aviso de sesión y sin datos | E14 |
+| P11 | Aprobada | Pedro sin pedidos y sin ver los de ana | E15 |
+| P12 | Aprobada | “Pago no disponible” y aviso de información incompleta | E12 |
+| P13 | Aprobada | Nombre, correo y dirección de ana | E11 |
+| P14 | Aprobada | Aviso tras cerrar sesión y 401 al reutilizar el token | E13 |
+| P15 | Aprobada | Catálogo, compra y mis pedidos en móvil sin desplazamiento horizontal | E16 a E18 |
+| P16 | Aprobada | 39 de 39 comprobaciones del backend | E20 |
 
-**Cobertura del diseño:** 6 requisitos con criterios y pruebas desde el frontend de 8 en alcance, es decir 75 %. R07 y R08 solo tienen pruebas de API.  
-**Ejecución del plan:** 16 pruebas distintas con resultado aprobado o fallido de 16 planificadas, es decir 100 %. Bloqueadas: 0. No ejecutadas: 0.  
-**Aprobación observada:** 16 aprobadas de 16 ejecutadas, es decir 100 %. Las repeticiones de RUN02 y RUN04 se cuentan aparte y también fueron aprobadas. Una prueba se considera aprobada solo si pasa en todas sus ejecuciones.  
-**Logro demostrado:** 6 requisitos demostrados de 8, es decir 75 %. R07 y R08 quedan parcialmente demostrados porque no tienen pantalla.
+*Fuente: elaboración propia.*
 
-Estos porcentajes describen esta muestra en este entorno y no equivalen a la probabilidad de éxito en producción.
+La regresión P16 también cubre controles que no tienen pantalla: acceso directo a servicios privados, roles de operador, pagos ajenos, registro, límite de profundidad de GraphQL y política del administrador de secretos.
 
-## 11. Conclusiones por flujo
+## 6. Incidencias y correcciones
 
-**F01 Consultar catálogo:** demostrado en el entorno evaluado, en escritorio y móvil, incluida la recuperación cuando inventory vuelve. No se probó con muchos usuarios a la vez.  
-**F02 Iniciar sesión:** demostrado para clave correcta e incorrecta. No se probó el vencimiento natural de 15 minutos del token, solo la revocación al cerrar sesión.  
-**F03 Comprar productos:** demostrado: precio calculado en el servidor, stock sin sobreventa, compensación si payments falla y un solo pedido y pago por reintento. Límite: el pago es un doble de prueba, así que no demuestra integración con un proveedor real.  
-**F04 Ver mis pedidos con su pago:** demostrado: agregación real de 3 servicios, rechazo sin sesión, sin pedidos ajenos y aviso cuando payments falla. El rechazo de consultas demasiado profundas se probó solo por API.  
-**F05 Ver mi perfil y F06 Cerrar sesión:** demostrados en escritorio.  
-**F07 Registrarse y F08 Administrar productos:** parcialmente demostrados, solo por API.
 
-**Conclusión global:** en el entorno local evaluado, los recorridos de catálogo, compra y consulta de pedidos con su pago funcionan desde el frontend hasta los servicios reales y MongoDB, con permisos, agregación y manejo de fallos verificados por evidencia cruzada entre página, registros y base de datos. No se concluye nada sobre rendimiento, carga, conexión cifrada ni proveedor de pago real.
+**Tabla 6 “Registro de incidencias”**
 
-## 12. Amenazas a la validez
+| Incidencia | Origen | Impacto | Causa | Corrección | Nueva ejecución | Regresión | Estado |
+|---|---|---|---|---|---|---|---|
+| INC01 Clave de reintento reutilizada al cambiar el carrito | RUN01, E08 | Alto: podría devolver un pedido viejo con otro carrito | Confirmada: en productos.js la clave solo se borraba al tener éxito | La clave se borra al agregar, quitar o cambiar la cantidad (commit b5ddde3) | RUN04, E19: la clave queda vacía al cambiar el carrito | RUN03 aprobada | Cerrada |
+| INC02 Mensaje “intente nuevamente” repetido | RUN01, E08 | Bajo: solo claridad | Confirmada: el backend ya incluía la frase y la página la repetía | La página agrega “Tu pedido se mantiene en el panel.” (commit b5ddde3) | RUN04, E19 | RUN03 aprobada | Cerrada |
 
-Los datos son pocos y ficticios. Todo corre en un solo equipo local sin TLS. El móvil es emulado en el navegador, no un teléfono físico. La pasarela de pago es un doble de prueba. Quien ejecutó las pruebas es el mismo que implementó los flujos. Las acciones en la página se dispararon desde la consola del navegador usando los mismos botones y formularios, no con clics físicos, por lo que el video complementa mostrando la ejecución manual.
+*Fuente: elaboración propia.*
 
-## 13. Acciones pendientes
+Además se observó que, cuando un servicio está detenido, el mensaje de error tarda entre 2 y 9 segundos en aparecer. La hipótesis, no confirmada, es que Windows reintenta la conexión al puerto cerrado antes de informar el error. Como no se fijó un objetivo de tiempo, queda como acción pendiente y no como fallo.
 
-Agregar pantallas para registro y administración de productos, medir tiempos de respuesta ante servicios caídos y bajar la espera, probar el vencimiento natural del token, usar Vault real y TLS, y conectar una pasarela de pago en modo sandbox.
+## 7. Indicadores
 
-## 14. Contribuciones
 
-Todo el trabajo lo realizó Maximiliano Soto Garrido, único integrante, como queda en el historial de commits de la rama evaluacion3.
+**Tabla 7 “Indicadores de la validación”**
+
+| Indicador | Cálculo | Resultado |
+|---|---|---|
+| Cobertura del diseño | Requisitos con criterios y pruebas desde el frontend (6) / requisitos en alcance (8) | 75 % |
+| Ejecución del plan | Pruebas distintas con resultado aprobado o fallido (16) / pruebas planificadas (16). Bloqueadas 0, no ejecutadas 0 | 100 % |
+| Aprobación observada | Pruebas distintas aprobadas (16) / pruebas distintas ejecutadas (16) | 100 % |
+| Logro demostrado | Requisitos demostrados con evidencia suficiente (6) / requisitos en alcance (8) | 75 % |
+
+*Fuente: elaboración propia.*
+
+Una prueba se cuenta como aprobada solo si pasa en todas sus ejecuciones. Las repeticiones de RUN02 y RUN04 se cuentan aparte y también fueron aprobadas. R07 y R08 quedan parcialmente demostrados porque no tienen pantalla. Estos porcentajes describen esta muestra en este entorno y no equivalen a la probabilidad de éxito en producción.
+
+## 8. Conclusiones y limitaciones
+
+### Matriz de conclusiones
+
+
+**Tabla 8 “Conclusiones por requisito”**
+
+| Requisito | Afirmación | Criterios | Ejecuciones y evidencias | Resultado | Límite de validez | Riesgo pendiente | Próxima acción |
+|---|---|---|---|---|---|---|---|
+| R01 Catálogo | El catálogo se carga desde inventory y se recupera si inventory vuelve | CA01, CA02 y CA15 | RUN01 y RUN02, E01 a E03 y E16 | Demostrado | Pocos datos, un usuario a la vez | Carga con muchos usuarios | Medir con carga |
+| R02 Sesión | La clave incorrecta no crea sesión | CA03 | RUN01, E04 | Demostrado | No se probó el vencimiento de 15 minutos | Token vencido sin aviso | Probar el vencimiento natural |
+| R03 Compra | Precio del servidor, sin sobreventa, compensación ante fallo y un solo pedido por reintento | CA04 a CA08 y CA15 | RUN01, RUN02 y RUN04, E05 a E09, E17 y E19 | Demostrado con pago simulado | Pasarela simulada, entorno local | Integración con un proveedor real | Usar un sandbox de pago |
+| R04 Mis pedidos | Agrega 3 servicios, exige sesión, no muestra pedidos ajenos y avisa si falla payments | CA09 a CA12 y CA15 | RUN01 y RUN02, E10, E12, E14, E15 y E18 | Demostrado | Límite de profundidad probado solo por API | Ninguno identificado | Mantener la regresión |
+| R05 Perfil | Muestra solo el perfil propio | CA13 | RUN01, E11 | Demostrado en escritorio | No repetido en móvil | Ninguno identificado | Repetir en móvil |
+| R06 Cerrar sesión | El token queda revocado | CA14 | RUN01, E13 | Demostrado en escritorio | No repetido en móvil | Ninguno identificado | Repetir en móvil |
+| R07 Registro | Crea usuario con rol cliente | Regresión | RUN03, E20 | Parcialmente demostrado | Solo por API | Sin pantalla | Crear pantalla de registro |
+| R08 Productos | Solo el operador administra productos | Regresión | RUN03, E20 | Parcialmente demostrado | Solo por API | Sin pantalla | Crear pantalla de operador |
+
+*Fuente: elaboración propia.*
+
+### Conclusión global
+
+En el entorno local evaluado, los recorridos de catálogo, compra y consulta de pedidos con su pago funcionan desde el frontend hasta los servicios reales y MongoDB, con permisos, agregación y manejo de fallos verificados por evidencia cruzada entre página, registros y base de datos. No se concluye nada sobre rendimiento, carga, conexión cifrada ni proveedor de pago real.
+
+### Amenazas a la validez
+
+Los datos son pocos y ficticios. Todo corre en un solo equipo local sin TLS. El móvil es emulado en el navegador y no es un teléfono físico. La pasarela de pago es un doble de prueba. Quien ejecutó las pruebas es el mismo que implementó los flujos. Las acciones en la página se dispararon desde la consola del navegador usando los mismos botones y formularios, no con clics físicos, por lo que el video complementa mostrando la ejecución manual.
+
+### Acciones pendientes
+
+Agregar pantallas para el registro y la administración de productos, medir los tiempos de respuesta cuando un servicio está detenido y bajar esa espera, probar el vencimiento natural del token, usar Vault real y TLS, y conectar una pasarela de pago en modo sandbox.
+
+## 9. Entregables y contribuciones
+
+**Aplicación integrada:** código del frontend en Unidad 1/Semana 2 y del backend en Unidad 2/evaluacion2, versión final b5ddde3 de la rama evaluacion3. Los contratos están en el README del backend (rutas y permisos) y en graphql-gateway/server.js (esquema GraphQL).  
+**Matriz de trazabilidad:** matriz_trazabilidad.csv, anexo editable.  
+**Paquete de evidencias:** carpeta evidencias con su índice, 20 registros y 3 capturas de móvil.  
+**Pruebas y reproducción:** tests/pruebas.py, prueba_fallo.py y prueba_persistencia.py del backend, el protocolo manual en protocolo_pruebas.md y el procedimiento de restauración con python seed.py.  
+**Bitácora y contribuciones:** todo el trabajo lo realizó Maximiliano Soto Garrido, único integrante, como queda en el historial de commits de la rama evaluacion3.  
