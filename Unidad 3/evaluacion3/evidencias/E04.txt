@@ -2,7 +2,7 @@ Evidencia E04, prueba P03, ejecucion RUN01
 Fecha y hora: 2026-12-08 19:57:39 -0300
 Version del codigo: commit 3e523b3
 Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
-Ejecutor: Maximiliano Soto Garrido
+Ejecutor: Maximiliano Soto Garrido, con las acciones de la pagina disparadas desde la consola del navegador (mismos botones y formularios, sin clic fisico)
 
 Lo que mostro la pagina:
 En la ventana Acceder se ingresa usuario ana con clave incorrecta. La ventana muestra 'Usuario o contraseña incorrectos.' y 'Código de seguimiento: WEB-MXFAUCME-632'. En el navegador no queda token guardado (sessionStorage token = null).

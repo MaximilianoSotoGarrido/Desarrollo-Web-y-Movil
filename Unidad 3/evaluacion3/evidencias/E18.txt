@@ -1,0 +1,26 @@
+Evidencia E18, prueba P15 (repite P09), ejecucion RUN02
+Fecha y hora: 2026-12-08 20:01:01 -0300
+Version del codigo: commit b5ddde3
+Navegador: panel de navegador Chromium, ventana 375 x 812 (movil emulado)
+Ejecutor: Maximiliano Soto Garrido, con las acciones de la pagina disparadas desde la consola del navegador (mismos botones y formularios, sin clic fisico)
+
+Lo que mostro la pagina:
+En movil se abre Mi cuenta con ana. Mis pedidos muestra 'ORD-224FE5E4, 2 x Cuaderno Universitario, $3.780, pagado, Pago aprobado' con 'Código de seguimiento: WEB-MXFAZ3IB-51'. Las secciones quedan una debajo de la otra y no hay desplazamiento horizontal. Captura: E18_mi_cuenta_movil.jpg.
+
+Registros del backend con el codigo de seguimiento WEB-MXFAZ3IB-51:
+  [GATEWAY] [WEB-MXFAZ3IB-51] POST /api/graphql
+  [GATEWAY] [WEB-MXFAZ3IB-51] Secret Manager entrego los secretos del gateway
+  [GATEWAY] [WEB-MXFAZ3IB-51] Ruta protegida, se pide validacion del token al Auth Service
+  [GATEWAY] [WEB-MXFAZ3IB-51] Auth Service valido el token: usuario ana, roles ['cliente']
+  [GATEWAY] [WEB-MXFAZ3IB-51] Enrutando a GraphQL Gateway: http://127.0.0.1:8090/graphql
+  [GATEWAY] [WEB-MXFAZ3IB-51] Respuesta del GraphQL Gateway: 200
+  [AUTH] [WEB-MXFAZ3IB-51] Autorizacion pedida por el gateway: token activo de 'ana', roles ['cliente']
+  [INVENTORY] [WEB-MXFAZ3IB-51] Firma valida, llamada permitida (origen: graphql)
+  [ORDERS] [WEB-MXFAZ3IB-51] Firma valida, llamada permitida (origen: graphql)
+  [ORDERS] [WEB-MXFAZ3IB-51] MongoDB ofiexpress_orders.pedidos: consulta de pedidos de USR-001, 1 encontrados
+  [PAYMENTS] [WEB-MXFAZ3IB-51] Firma valida, llamada permitida (origen: graphql)
+  [PAYMENTS] [WEB-MXFAZ3IB-51] MongoDB ofiexpress_payments.pagos: lectura del pago de ORD-224FE5E4 por su titular
+  [GRAPHQL] [WEB-MXFAZ3IB-51] Firma valida, consulta de USR-001
+  [GRAPHQL] [WEB-MXFAZ3IB-51] orders entrego 1 pedidos de USR-001
+  [GRAPHQL] [WEB-MXFAZ3IB-51] payments entrego el pago de ORD-224FE5E4
+

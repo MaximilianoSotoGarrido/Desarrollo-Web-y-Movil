@@ -1,0 +1,27 @@
+Evidencia E16, prueba P15 (repite P01), ejecucion RUN02
+Fecha y hora: 2026-12-08 20:00:45 -0300
+Version del codigo: commit b5ddde3
+Navegador: panel de navegador Chromium, ventana 375 x 812 (movil emulado)
+Ejecutor: Maximiliano Soto Garrido, con las acciones de la pagina disparadas desde la consola del navegador (mismos botones y formularios, sin clic fisico)
+
+Lo que mostro la pagina:
+En movil emulado la pagina Productos muestra las 6 tarjetas en una sola columna, el menu queda colapsado en el boton de hamburguesa y no hay desplazamiento horizontal (ancho de la pagina igual al de la ventana, 375). Captura: E16_catalogo_movil.jpg.
+
+Registros del backend con el codigo de seguimiento WEB-MXFAYADU-414:
+  [GATEWAY] [WEB-MXFAYADU-414] GET /api/inventory/productos, nivel de acceso: publico
+  [GATEWAY] [WEB-MXFAYADU-414] Secret Manager entrego los secretos del gateway
+  [GATEWAY] [WEB-MXFAYADU-414] Ruta publica, no requiere token
+  [GATEWAY] [WEB-MXFAYADU-414] Enrutando a inventory: http://127.0.0.1:9000/productos
+  [GATEWAY] [WEB-MXFAYADU-414] Respuesta de inventory: 200
+  [INVENTORY] [WEB-MXFAYADU-414] Firma valida, llamada permitida (origen: gateway)
+  [INVENTORY] [WEB-MXFAYADU-414] MongoDB ofiexpress_inventory.productos: consulta del catalogo, 6 productos
+
+Lectura de MongoDB despues de la accion:
+  ofiexpress_inventory.productos con filtro {}: 6 documento(s)
+    {'sku': 'SKU-001', 'stock': 48}
+    {'sku': 'SKU-002', 'stock': 40}
+    {'sku': 'SKU-003', 'stock': 60}
+    {'sku': 'SKU-004', 'stock': 30}
+    {'sku': 'SKU-005', 'stock': 35}
+    {'sku': 'SKU-006', 'stock': 20}
+

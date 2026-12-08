@@ -1,0 +1,18 @@
+requisito,flujo,pantalla,rol,servicios,criterio,prueba,ejecucion,evidencia,resultado,conclusion
+R01 Consultar catalogo,F01,Productos,visitante,gateway e inventory,CA01,P01,RUN01 y RUN02,E01 y E16,aprobada,demostrado en el entorno evaluado
+R01 Consultar catalogo,F01,Productos,visitante,gateway e inventory,CA02,P02,RUN01,E02 y E03,aprobada,demostrado en el entorno evaluado
+R02 Iniciar sesion,F02,ventana Acceder,cliente,gateway y Auth Service,CA03,P03,RUN01,E04,aprobada,demostrado en el entorno evaluado
+R03 Comprar productos,F03,Productos,cliente,gateway y orders,CA04,P04,RUN01,E05,aprobada,demostrado en el entorno evaluado
+R03 Comprar productos,F03,Productos,cliente,"gateway, Auth Service, orders, inventory y payments",CA05,P05,RUN01 y RUN02,E06 y E17,aprobada,demostrado en el entorno evaluado
+R03 Comprar productos,F03,Productos,cliente,"gateway, orders e inventory",CA06,P06,RUN01 y RUN04,E07 y E19,aprobada,demostrado en el entorno evaluado
+R03 Comprar productos,F03,Productos,cliente,"gateway, orders, inventory y payments",CA07,P07,RUN01 y RUN04,E08 y E19,aprobada,demostrado con pago simulado
+R03 Comprar productos,F03,Productos,cliente,"gateway, orders, inventory y payments",CA08,P08,RUN01 y RUN04,E09 y E19,aprobada,demostrado con pago simulado
+R04 Ver mis pedidos con su pago,F04,Mi cuenta,cliente,"gateway, Auth Service, GraphQL, orders, inventory y payments",CA09,P09,RUN01 y RUN02,E10 y E18,aprobada,demostrado en el entorno evaluado
+R04 Ver mis pedidos con su pago,F04,Mi cuenta,visitante,ninguno (no hay llamada sin token),CA10,P10,RUN01,E14,aprobada,demostrado en el entorno evaluado
+R04 Ver mis pedidos con su pago,F04,Mi cuenta,cliente,"gateway, GraphQL y orders",CA11,P11,RUN01,E15,aprobada,demostrado en el entorno evaluado
+R04 Ver mis pedidos con su pago,F04,Mi cuenta,cliente,"gateway, GraphQL, orders y payments",CA12,P12,RUN01,E12,aprobada,demostrado en el entorno evaluado
+R05 Ver mi perfil,F05,Mi cuenta,cliente,gateway y clients,CA13,P13,RUN01,E11,aprobada,demostrado en escritorio
+R06 Cerrar sesion,F06,Mi cuenta,cliente,gateway y Auth Service,CA14,P14,RUN01,E13,aprobada,demostrado en escritorio
+R01 R03 R04,F01 F03 F04,Productos y Mi cuenta,cliente,todos los anteriores,CA15,P15,RUN02,E16 E17 E18,aprobada,demostrado en movil emulado
+R07 Registrarse,F07,sin pantalla,visitante,"gateway, Auth Service y clients",sin criterio de frontend,P16,RUN03,E20,aprobada por API,parcialmente demostrado
+R08 Administrar productos,F08,sin pantalla,operador,gateway e inventory,sin criterio de frontend,P16,RUN03,E20,aprobada por API,parcialmente demostrado

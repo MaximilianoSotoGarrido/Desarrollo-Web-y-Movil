@@ -2,7 +2,7 @@ Evidencia E08, prueba P07, ejecucion RUN01
 Fecha y hora: 2026-12-08 19:58:21 -0300
 Version del codigo: commit 3e523b3
 Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
-Ejecutor: Maximiliano Soto Garrido
+Ejecutor: Maximiliano Soto Garrido, con las acciones de la pagina disparadas desde la consola del navegador (mismos botones y formularios, sin clic fisico)
 
 Lo que mostro la pagina:
 Con payments detenido, se quitan las calculadoras del pedido, se agrega 1 Set Lápices Pasta y se confirma. La pagina muestra 'Servicio de pagos no disponible, intente nuevamente. Tu pedido se mantiene, intenta nuevamente.' y 'Código de seguimiento: WEB-MXFAVI00-334'. El pedido sigue en el panel. Clave de reintento usada por la pagina: WEB-1796770666518.

@@ -2,7 +2,7 @@ Evidencia E06, prueba P05, ejecucion RUN01
 Fecha y hora: 2026-12-08 19:57:40 -0300
 Version del codigo: commit 3e523b3
 Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
-Ejecutor: Maximiliano Soto Garrido
+Ejecutor: Maximiliano Soto Garrido, con las acciones de la pagina disparadas desde la consola del navegador (mismos botones y formularios, sin clic fisico)
 
 Lo que mostro la pagina:
 Se inicia sesion con ana y clave 1234: el boton Acceder cambia a 'ana'. Luego se presiona Confirmar pedido con los 2 cuadernos que se habian mantenido. La pagina muestra 'Pedido ORD-30D42413 registrado por $3.780, estado pagado. Ver en Mi cuenta' y 'Código de seguimiento: WEB-MXFAUO56-303'. El panel Mi pedido queda vacio.

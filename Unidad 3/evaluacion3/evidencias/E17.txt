@@ -1,0 +1,32 @@
+Evidencia E17, prueba P15 (repite P05), ejecucion RUN02
+Fecha y hora: 2026-12-08 20:00:46 -0300
+Version del codigo: commit b5ddde3
+Navegador: panel de navegador Chromium, ventana 375 x 812 (movil emulado)
+Ejecutor: Maximiliano Soto Garrido, con las acciones de la pagina disparadas desde la consola del navegador (mismos botones y formularios, sin clic fisico)
+
+Lo que mostro la pagina:
+En movil se abre el menu de hamburguesa, se presiona Acceder y se inicia sesion con ana (el boton cambia a 'ana'). Se agregan 2 Cuaderno Universitario y se confirma. La pagina muestra 'Pedido ORD-224FE5E4 registrado por $3.780, estado pagado. Ver en Mi cuenta' y 'Código de seguimiento: WEB-MXFAYP8T-733'.
+
+Registros del backend con el codigo de seguimiento WEB-MXFAYP8T-733:
+  [GATEWAY] [WEB-MXFAYP8T-733] POST /api/orders/pedidos, nivel de acceso: cliente
+  [GATEWAY] [WEB-MXFAYP8T-733] Secret Manager entrego los secretos del gateway
+  [GATEWAY] [WEB-MXFAYP8T-733] Ruta protegida, se pide validacion del token al Auth Service
+  [GATEWAY] [WEB-MXFAYP8T-733] Auth Service valido el token: usuario ana, roles ['cliente']
+  [GATEWAY] [WEB-MXFAYP8T-733] Enrutando a orders: http://127.0.0.1:9100/pedidos
+  [GATEWAY] [WEB-MXFAYP8T-733] Respuesta de orders: 200
+  [AUTH] [WEB-MXFAYP8T-733] Autorizacion pedida por el gateway: token activo de 'ana', roles ['cliente']
+  [INVENTORY] [WEB-MXFAYP8T-733] Firma valida, llamada permitida (origen: orders)
+  [INVENTORY] [WEB-MXFAYP8T-733] MongoDB ofiexpress_inventory.productos: stock de SKU-001 descontado en 2
+  [ORDERS] [WEB-MXFAYP8T-733] Firma valida, llamada permitida (origen: gateway)
+  [ORDERS] [WEB-MXFAYP8T-733] MongoDB ofiexpress_orders.pedidos: insertado ORD-224FE5E4 de USR-001, total 3780, estado pagado
+  [PAYMENTS] [WEB-MXFAYP8T-733] Firma valida, llamada permitida (origen: orders)
+  [PAYMENTS] [WEB-MXFAYP8T-733] MongoDB ofiexpress_payments.pagos: insertado PAY-ORD-224FE5E4, monto 3780, estado aprobado
+
+Lectura de MongoDB despues de la accion:
+  ofiexpress_orders.pedidos con filtro {'order_id': 'ORD-224FE5E4'}: 1 documento(s)
+    {'order_id': 'ORD-224FE5E4', 'total': 3780, 'estado': 'pagado', 'request_id': 'WEB-MXFAYP8T-733'}
+  ofiexpress_payments.pagos con filtro {'order_id': 'ORD-224FE5E4'}: 1 documento(s)
+    {'monto': 3780, 'estado': 'aprobado'}
+  ofiexpress_inventory.productos con filtro {'sku': 'SKU-001'}: 1 documento(s)
+    {'sku': 'SKU-001', 'stock': 48}
+

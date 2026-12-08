@@ -2,7 +2,7 @@ Evidencia E02, prueba P02, ejecucion RUN01
 Fecha y hora: 2026-12-08 19:56:50 -0300
 Version del codigo: commit 3e523b3
 Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
-Ejecutor: Maximiliano Soto Garrido
+Ejecutor: Maximiliano Soto Garrido, con las acciones de la pagina disparadas desde la consola del navegador (mismos botones y formularios, sin clic fisico)
 
 Lo que mostro la pagina:
 Con inventory detenido, la pagina Productos muestra primero 'Cargando productos...' y luego, entre 2 y 6 segundos despues (se reviso a los 2 y a los 6 segundos), 'No se pudo cargar el catálogo.' con el boton 'Reintentar'. La pagina no queda en blanco.

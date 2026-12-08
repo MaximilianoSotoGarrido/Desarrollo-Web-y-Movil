@@ -2,7 +2,7 @@ Evidencia E09, prueba P08, ejecucion RUN01
 Fecha y hora: 2026-12-08 19:58:35 -0300
 Version del codigo: commit 3e523b3
 Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
-Ejecutor: Maximiliano Soto Garrido
+Ejecutor: Maximiliano Soto Garrido, con las acciones de la pagina disparadas desde la consola del navegador (mismos botones y formularios, sin clic fisico)
 
 Lo que mostro la pagina:
 Con payments levantado de nuevo, se presiona Confirmar pedido otra vez con el mismo Set Lápices Pasta. La pagina muestra 'Pedido ORD-765A19F0 registrado por $2.490, estado pagado. Ver en Mi cuenta' y 'Código de seguimiento: WEB-MXFAVXYF-545'.

@@ -2,7 +2,7 @@ Evidencia E13, prueba P14, ejecucion RUN01
 Fecha y hora: 2026-12-08 19:59:25 -0300
 Version del codigo: commit 3e523b3
 Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
-Ejecutor: Maximiliano Soto Garrido
+Ejecutor: Maximiliano Soto Garrido, con las acciones de la pagina disparadas desde la consola del navegador (mismos botones y formularios, sin clic fisico)
 
 Lo que mostro la pagina:
 En Mi cuenta se presiona Cerrar sesión. La pagina oculta los datos y muestra 'Debes iniciar sesión para ver tu cuenta. Ir a Productos para acceder' y 'Cerraste tu sesión.'. El token ya no esta guardado en el navegador. Para comprobar que el token quedo revocado en el servidor, desde la consola del navegador se uso el token anterior en una consulta de pedidos con el codigo WEB-REUSO-TOKEN-1 y el gateway respondio 401.

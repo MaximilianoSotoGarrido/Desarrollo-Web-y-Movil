@@ -1,0 +1,58 @@
+Evidencia E19, prueba P06, P07 y P08 repetidas para INC01 e INC02, ejecucion RUN04
+Fecha y hora: 2026-12-08 20:01:43 -0300
+Version del codigo: commit b5ddde3
+Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
+Ejecutor: Maximiliano Soto Garrido, con las acciones de la pagina disparadas desde la consola del navegador (mismos botones y formularios, sin clic fisico)
+
+Lo que mostro la pagina:
+Version corregida b5ddde3, escritorio, sesion de ana. Paso 1: 21 calculadoras, la pagina muestra 'No se pudo reservar SKU-006: Stock insuficiente. Tu pedido se mantiene en el panel.' y la clave de reintento es WEB-1796770875383. Paso 2: se quitan las calculadoras y se agrega 1 Set Lápices Pasta, la clave queda vacia (null), es decir, se descarta la anterior. Paso 3: con payments detenido se confirma, la pagina muestra 'Servicio de pagos no disponible, intente nuevamente. Tu pedido se mantiene en el panel.' (la frase 'intente nuevamente' aparece una sola vez) y la clave nueva es WEB-1796770877892. Paso 4: con payments levantado se confirma de nuevo y la pagina muestra 'Pedido ORD-8AA7F2BB registrado por $2.490, estado pagado.'
+
+Registros del backend con el codigo de seguimiento WEB-MXFAZKDZ-28:
+  [GATEWAY] [WEB-MXFAZKDZ-28] POST /api/orders/pedidos, nivel de acceso: cliente
+  [GATEWAY] [WEB-MXFAZKDZ-28] Secret Manager entrego los secretos del gateway
+  [GATEWAY] [WEB-MXFAZKDZ-28] Ruta protegida, se pide validacion del token al Auth Service
+  [GATEWAY] [WEB-MXFAZKDZ-28] Auth Service valido el token: usuario ana, roles ['cliente']
+  [GATEWAY] [WEB-MXFAZKDZ-28] Enrutando a orders: http://127.0.0.1:9100/pedidos
+  [GATEWAY] [WEB-MXFAZKDZ-28] Respuesta de orders: 409
+  [AUTH] [WEB-MXFAZKDZ-28] Autorizacion pedida por el gateway: token activo de 'ana', roles ['cliente']
+  [INVENTORY] [WEB-MXFAZKDZ-28] Firma valida, llamada permitida (origen: orders)
+  [INVENTORY] [WEB-MXFAZKDZ-28] MongoDB ofiexpress_inventory.productos: stock insuficiente para SKU-006
+  [ORDERS] [WEB-MXFAZKDZ-28] Firma valida, llamada permitida (origen: gateway)
+  [ORDERS] [WEB-MXFAZKDZ-28] Reserva fallida, se devuelve el stock ya reservado
+
+Registros del backend con el codigo de seguimiento WEB-MXFAZMBO-587:
+  [GATEWAY] [WEB-MXFAZMBO-587] POST /api/orders/pedidos, nivel de acceso: cliente
+  [GATEWAY] [WEB-MXFAZMBO-587] Secret Manager entrego los secretos del gateway
+  [GATEWAY] [WEB-MXFAZMBO-587] Ruta protegida, se pide validacion del token al Auth Service
+  [GATEWAY] [WEB-MXFAZMBO-587] Auth Service valido el token: usuario ana, roles ['cliente']
+  [GATEWAY] [WEB-MXFAZMBO-587] Enrutando a orders: http://127.0.0.1:9100/pedidos
+  [GATEWAY] [WEB-MXFAZMBO-587] Respuesta de orders: 502
+  [AUTH] [WEB-MXFAZMBO-587] Autorizacion pedida por el gateway: token activo de 'ana', roles ['cliente']
+  [INVENTORY] [WEB-MXFAZMBO-587] Firma valida, llamada permitida (origen: orders)
+  [INVENTORY] [WEB-MXFAZMBO-587] MongoDB ofiexpress_inventory.productos: stock de SKU-003 descontado en 1
+  [INVENTORY] [WEB-MXFAZMBO-587] Firma valida, llamada permitida (origen: orders)
+  [INVENTORY] [WEB-MXFAZMBO-587] MongoDB ofiexpress_inventory.productos: stock de SKU-003 devuelto en 1 (compensacion)
+  [ORDERS] [WEB-MXFAZMBO-587] Firma valida, llamada permitida (origen: gateway)
+  [ORDERS] [WEB-MXFAZMBO-587] payments no disponible, se devuelve el stock y NO se guarda el pedido
+
+Registros del backend con el codigo de seguimiento WEB-MXFAZXT2-191:
+  [GATEWAY] [WEB-MXFAZXT2-191] POST /api/orders/pedidos, nivel de acceso: cliente
+  [GATEWAY] [WEB-MXFAZXT2-191] Secret Manager entrego los secretos del gateway
+  [GATEWAY] [WEB-MXFAZXT2-191] Ruta protegida, se pide validacion del token al Auth Service
+  [GATEWAY] [WEB-MXFAZXT2-191] Auth Service valido el token: usuario ana, roles ['cliente']
+  [GATEWAY] [WEB-MXFAZXT2-191] Enrutando a orders: http://127.0.0.1:9100/pedidos
+  [GATEWAY] [WEB-MXFAZXT2-191] Respuesta de orders: 200
+  [AUTH] [WEB-MXFAZXT2-191] Autorizacion pedida por el gateway: token activo de 'ana', roles ['cliente']
+  [INVENTORY] [WEB-MXFAZXT2-191] Firma valida, llamada permitida (origen: orders)
+  [INVENTORY] [WEB-MXFAZXT2-191] MongoDB ofiexpress_inventory.productos: stock de SKU-003 descontado en 1
+  [ORDERS] [WEB-MXFAZXT2-191] Firma valida, llamada permitida (origen: gateway)
+  [ORDERS] [WEB-MXFAZXT2-191] MongoDB ofiexpress_orders.pedidos: insertado ORD-8AA7F2BB de USR-001, total 2490, estado pagado
+  [PAYMENTS] [WEB-MXFAZXT2-191] Firma valida, llamada permitida (origen: orders)
+  [PAYMENTS] [WEB-MXFAZXT2-191] MongoDB ofiexpress_payments.pagos: insertado PAY-ORD-8AA7F2BB, monto 2490, estado aprobado
+
+Lectura de MongoDB despues de la accion:
+  ofiexpress_orders.pedidos con filtro {'idempotency_key': {'$in': ['WEB-1796770875383', 'WEB-1796770877892']}}: 1 documento(s)
+    {'order_id': 'ORD-8AA7F2BB', 'idempotency_key': 'WEB-1796770877892', 'total': 2490}
+  ofiexpress_payments.pagos con filtro {'order_id': 'ORD-8AA7F2BB'}: 1 documento(s)
+    {'monto': 2490, 'estado': 'aprobado'}
+
