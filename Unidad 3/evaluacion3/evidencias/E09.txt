@@ -1,0 +1,32 @@
+Evidencia E09, prueba P08, ejecucion RUN01
+Fecha y hora: 2026-12-08 19:58:35 -0300
+Version del codigo: commit 3e523b3
+Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
+Ejecutor: Maximiliano Soto Garrido
+
+Lo que mostro la pagina:
+Con payments levantado de nuevo, se presiona Confirmar pedido otra vez con el mismo Set Lápices Pasta. La pagina muestra 'Pedido ORD-765A19F0 registrado por $2.490, estado pagado. Ver en Mi cuenta' y 'Código de seguimiento: WEB-MXFAVXYF-545'.
+
+Registros del backend con el codigo de seguimiento WEB-MXFAVXYF-545:
+  [GATEWAY] [WEB-MXFAVXYF-545] POST /api/orders/pedidos, nivel de acceso: cliente
+  [GATEWAY] [WEB-MXFAVXYF-545] Secret Manager entrego los secretos del gateway
+  [GATEWAY] [WEB-MXFAVXYF-545] Ruta protegida, se pide validacion del token al Auth Service
+  [GATEWAY] [WEB-MXFAVXYF-545] Auth Service valido el token: usuario ana, roles ['cliente']
+  [GATEWAY] [WEB-MXFAVXYF-545] Enrutando a orders: http://127.0.0.1:9100/pedidos
+  [GATEWAY] [WEB-MXFAVXYF-545] Respuesta de orders: 200
+  [AUTH] [WEB-MXFAVXYF-545] Autorizacion pedida por el gateway: token activo de 'ana', roles ['cliente']
+  [INVENTORY] [WEB-MXFAVXYF-545] Firma valida, llamada permitida (origen: orders)
+  [INVENTORY] [WEB-MXFAVXYF-545] MongoDB ofiexpress_inventory.productos: stock de SKU-003 descontado en 1
+  [ORDERS] [WEB-MXFAVXYF-545] Firma valida, llamada permitida (origen: gateway)
+  [ORDERS] [WEB-MXFAVXYF-545] MongoDB ofiexpress_orders.pedidos: insertado ORD-765A19F0 de USR-001, total 2490, estado pagado
+  [PAYMENTS] [WEB-MXFAVXYF-545] Firma valida, llamada permitida (origen: orders)
+  [PAYMENTS] [WEB-MXFAVXYF-545] MongoDB ofiexpress_payments.pagos: insertado PAY-ORD-765A19F0, monto 2490, estado aprobado
+
+Lectura de MongoDB despues de la accion:
+  ofiexpress_orders.pedidos con filtro {'idempotency_key': 'WEB-1796770666518'}: 1 documento(s)
+    {'order_id': 'ORD-765A19F0', 'total': 2490, 'estado': 'pagado'}
+  ofiexpress_payments.pagos con filtro {'order_id': 'ORD-765A19F0'}: 1 documento(s)
+    {'payment_id': 'PAY-ORD-765A19F0', 'monto': 2490, 'estado': 'aprobado'}
+  ofiexpress_inventory.productos con filtro {'sku': 'SKU-003'}: 1 documento(s)
+    {'sku': 'SKU-003', 'stock': 59}
+

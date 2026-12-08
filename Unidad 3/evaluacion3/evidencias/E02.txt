@@ -1,0 +1,17 @@
+Evidencia E02, prueba P02, ejecucion RUN01
+Fecha y hora: 2026-12-08 19:56:50 -0300
+Version del codigo: commit 3e523b3
+Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
+Ejecutor: Maximiliano Soto Garrido
+
+Lo que mostro la pagina:
+Con inventory detenido, la pagina Productos muestra primero 'Cargando productos...' y luego, entre 2 y 6 segundos despues (se reviso a los 2 y a los 6 segundos), 'No se pudo cargar el catálogo.' con el boton 'Reintentar'. La pagina no queda en blanco.
+
+Registros del backend con el codigo de seguimiento WEB-MXFATCE6-872:
+  [GATEWAY] [WEB-MXFATCE6-872] GET /api/inventory/productos, nivel de acceso: publico
+  [GATEWAY] [WEB-MXFATCE6-872] Secret Manager entrego los secretos del gateway
+  [GATEWAY] [WEB-MXFATCE6-872] Ruta publica, no requiere token
+  [GATEWAY] [WEB-MXFATCE6-872] Enrutando a inventory: http://127.0.0.1:9000/productos
+  [GATEWAY] [WEB-MXFATCE6-872] El servicio inventory no responde, se informa 502
+
+Observacion: Hipotesis no confirmada: la espera se debe a que Windows reintenta la conexion al puerto cerrado antes de informar el error. Despues de levantar inventory, el boton Reintentar vuelve a cargar los 6 productos (ver E03).

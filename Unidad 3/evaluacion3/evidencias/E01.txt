@@ -1,0 +1,27 @@
+Evidencia E01, prueba P01, ejecucion RUN01
+Fecha y hora: 2026-12-08 19:56:18 -0300
+Version del codigo: commit 3e523b3
+Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
+Ejecutor: Maximiliano Soto Garrido
+
+Lo que mostro la pagina:
+La pagina Productos muestra 6 tarjetas: Cuaderno Universitario $1.890, Resma Papel Carta $4.290, Set Lápices Pasta $2.490, Corchetera Escritorio $3.190, Archivador Tamaño Oficio $2.890, Calculadora Científica $8.990. Consola del navegador: [WEB-MXFASYW7-473] GET /api/inventory/productos respondió 200.
+
+Registros del backend con el codigo de seguimiento WEB-MXFASYW7-473:
+  [GATEWAY] [WEB-MXFASYW7-473] GET /api/inventory/productos, nivel de acceso: publico
+  [GATEWAY] [WEB-MXFASYW7-473] Secret Manager entrego los secretos del gateway
+  [GATEWAY] [WEB-MXFASYW7-473] Ruta publica, no requiere token
+  [GATEWAY] [WEB-MXFASYW7-473] Enrutando a inventory: http://127.0.0.1:9000/productos
+  [GATEWAY] [WEB-MXFASYW7-473] Respuesta de inventory: 200
+  [INVENTORY] [WEB-MXFASYW7-473] Firma valida, llamada permitida (origen: gateway)
+  [INVENTORY] [WEB-MXFASYW7-473] MongoDB ofiexpress_inventory.productos: consulta del catalogo, 6 productos
+
+Lectura de MongoDB despues de la accion:
+  ofiexpress_inventory.productos con filtro {}: 6 documento(s)
+    {'sku': 'SKU-001', 'nombre': 'Cuaderno Universitario', 'precio': 1890, 'stock': 50}
+    {'sku': 'SKU-002', 'nombre': 'Resma Papel Carta', 'precio': 4290, 'stock': 40}
+    {'sku': 'SKU-003', 'nombre': 'Set Lápices Pasta', 'precio': 2490, 'stock': 60}
+    {'sku': 'SKU-004', 'nombre': 'Corchetera Escritorio', 'precio': 3190, 'stock': 30}
+    {'sku': 'SKU-005', 'nombre': 'Archivador Tamaño Oficio', 'precio': 2890, 'stock': 35}
+    {'sku': 'SKU-006', 'nombre': 'Calculadora Científica', 'precio': 8990, 'stock': 20}
+

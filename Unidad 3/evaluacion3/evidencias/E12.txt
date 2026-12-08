@@ -1,0 +1,27 @@
+Evidencia E12, prueba P12, ejecucion RUN01
+Fecha y hora: 2026-12-08 19:59:11 -0300
+Version del codigo: commit 3e523b3
+Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
+Ejecutor: Maximiliano Soto Garrido
+
+Lo que mostro la pagina:
+Con payments detenido se presiona Actualizar en Mis pedidos. La pagina muestra el aviso 'Parte de la información no está disponible en este momento.' y los dos pedidos con su producto, total y estado, pero con 'Pago no disponible' en lugar del estado del pago. Código de seguimiento: WEB-MXFAWKHM-869.
+
+Registros del backend con el codigo de seguimiento WEB-MXFAWKHM-869:
+  [GATEWAY] [WEB-MXFAWKHM-869] POST /api/graphql
+  [GATEWAY] [WEB-MXFAWKHM-869] Secret Manager entrego los secretos del gateway
+  [GATEWAY] [WEB-MXFAWKHM-869] Ruta protegida, se pide validacion del token al Auth Service
+  [GATEWAY] [WEB-MXFAWKHM-869] Auth Service valido el token: usuario ana, roles ['cliente']
+  [GATEWAY] [WEB-MXFAWKHM-869] Enrutando a GraphQL Gateway: http://127.0.0.1:8090/graphql
+  [GATEWAY] [WEB-MXFAWKHM-869] Respuesta del GraphQL Gateway: 200
+  [AUTH] [WEB-MXFAWKHM-869] Autorizacion pedida por el gateway: token activo de 'ana', roles ['cliente']
+  [INVENTORY] [WEB-MXFAWKHM-869] Firma valida, llamada permitida (origen: graphql)
+  [INVENTORY] [WEB-MXFAWKHM-869] Firma valida, llamada permitida (origen: graphql)
+  [ORDERS] [WEB-MXFAWKHM-869] Firma valida, llamada permitida (origen: graphql)
+  [ORDERS] [WEB-MXFAWKHM-869] MongoDB ofiexpress_orders.pedidos: consulta de pedidos de USR-001, 2 encontrados
+  [GRAPHQL] [WEB-MXFAWKHM-869] Firma valida, consulta de USR-001
+  [GRAPHQL] [WEB-MXFAWKHM-869] orders entrego 2 pedidos de USR-001
+  [GRAPHQL] [WEB-MXFAWKHM-869] payments no responde
+  [GRAPHQL] [WEB-MXFAWKHM-869] payments no responde
+
+Observacion: La respuesta tardo varios segundos (se reviso a los 9 segundos) porque GraphQL espera la conexion fallida a payments por cada pedido. Despues de esta prueba se levanta payments de nuevo.

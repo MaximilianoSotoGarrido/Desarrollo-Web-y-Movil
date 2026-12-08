@@ -1,0 +1,30 @@
+Evidencia E08, prueba P07, ejecucion RUN01
+Fecha y hora: 2026-12-08 19:58:21 -0300
+Version del codigo: commit 3e523b3
+Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
+Ejecutor: Maximiliano Soto Garrido
+
+Lo que mostro la pagina:
+Con payments detenido, se quitan las calculadoras del pedido, se agrega 1 Set Lápices Pasta y se confirma. La pagina muestra 'Servicio de pagos no disponible, intente nuevamente. Tu pedido se mantiene, intenta nuevamente.' y 'Código de seguimiento: WEB-MXFAVI00-334'. El pedido sigue en el panel. Clave de reintento usada por la pagina: WEB-1796770666518.
+
+Registros del backend con el codigo de seguimiento WEB-MXFAVI00-334:
+  [GATEWAY] [WEB-MXFAVI00-334] POST /api/orders/pedidos, nivel de acceso: cliente
+  [GATEWAY] [WEB-MXFAVI00-334] Secret Manager entrego los secretos del gateway
+  [GATEWAY] [WEB-MXFAVI00-334] Ruta protegida, se pide validacion del token al Auth Service
+  [GATEWAY] [WEB-MXFAVI00-334] Auth Service valido el token: usuario ana, roles ['cliente']
+  [GATEWAY] [WEB-MXFAVI00-334] Enrutando a orders: http://127.0.0.1:9100/pedidos
+  [GATEWAY] [WEB-MXFAVI00-334] Respuesta de orders: 502
+  [AUTH] [WEB-MXFAVI00-334] Autorizacion pedida por el gateway: token activo de 'ana', roles ['cliente']
+  [INVENTORY] [WEB-MXFAVI00-334] Firma valida, llamada permitida (origen: orders)
+  [INVENTORY] [WEB-MXFAVI00-334] MongoDB ofiexpress_inventory.productos: stock de SKU-003 descontado en 1
+  [INVENTORY] [WEB-MXFAVI00-334] Firma valida, llamada permitida (origen: orders)
+  [INVENTORY] [WEB-MXFAVI00-334] MongoDB ofiexpress_inventory.productos: stock de SKU-003 devuelto en 1 (compensacion)
+  [ORDERS] [WEB-MXFAVI00-334] Firma valida, llamada permitida (origen: gateway)
+  [ORDERS] [WEB-MXFAVI00-334] payments no disponible, se devuelve el stock y NO se guarda el pedido
+
+Lectura de MongoDB despues de la accion:
+  ofiexpress_inventory.productos con filtro {'sku': 'SKU-003'}: 1 documento(s)
+    {'sku': 'SKU-003', 'stock': 60}
+  ofiexpress_orders.pedidos con filtro {'idempotency_key': 'WEB-1796770666518'}: 0 documento(s)
+
+Observacion: Se observan dos detalles que se registran como incidencias: el mensaje repite 'intente nuevamente' dos veces, y la clave de reintento WEB-1796770666518 es la misma que se genero en la prueba anterior (las calculadoras), aunque el contenido del pedido cambio.

@@ -1,0 +1,18 @@
+Evidencia E05, prueba P04, ejecucion RUN01
+Fecha y hora: 2026-12-08 19:57:39 -0300
+Version del codigo: commit 3e523b3
+Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
+Ejecutor: Maximiliano Soto Garrido
+
+Lo que mostro la pagina:
+Sin sesion se agregan 2 Cuaderno Universitario y se presiona Confirmar pedido. La pagina muestra 'Debes iniciar sesión para confirmar el pedido (o tu sesión expiró). Tu pedido se mantiene, intenta nuevamente.' con 'Código de seguimiento: WEB-MXFAUH2I-380'. El panel Mi pedido sigue con 2 cuadernos y total $3.780.
+
+Registros del backend con el codigo de seguimiento WEB-MXFAUH2I-380:
+  [GATEWAY] [WEB-MXFAUH2I-380] POST /api/orders/pedidos, nivel de acceso: cliente
+  [GATEWAY] [WEB-MXFAUH2I-380] Secret Manager entrego los secretos del gateway
+  [GATEWAY] [WEB-MXFAUH2I-380] Ruta protegida sin token, se rechaza con 401
+
+Lectura de MongoDB despues de la accion:
+  ofiexpress_orders.pedidos con filtro {}: 1 documento(s)
+    {'order_id': 'ORD-30D42413'}
+

@@ -1,0 +1,38 @@
+Evidencia E06, prueba P05, ejecucion RUN01
+Fecha y hora: 2026-12-08 19:57:40 -0300
+Version del codigo: commit 3e523b3
+Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
+Ejecutor: Maximiliano Soto Garrido
+
+Lo que mostro la pagina:
+Se inicia sesion con ana y clave 1234: el boton Acceder cambia a 'ana'. Luego se presiona Confirmar pedido con los 2 cuadernos que se habian mantenido. La pagina muestra 'Pedido ORD-30D42413 registrado por $3.780, estado pagado. Ver en Mi cuenta' y 'Código de seguimiento: WEB-MXFAUO56-303'. El panel Mi pedido queda vacio.
+
+Registros del backend con el codigo de seguimiento WEB-MXFAUMZ8-819:
+  [GATEWAY] [WEB-MXFAUMZ8-819] POST /api/auth/login, se envia al Auth Service
+  [GATEWAY] [WEB-MXFAUMZ8-819] Secret Manager entrego los secretos del gateway
+  [GATEWAY] [WEB-MXFAUMZ8-819] Respuesta del Auth Service al login: 200
+  [AUTH] [WEB-MXFAUMZ8-819] Autenticacion correcta de 'ana' (hash scrypt verificado), token emitido por 15 min
+
+Registros del backend con el codigo de seguimiento WEB-MXFAUO56-303:
+  [GATEWAY] [WEB-MXFAUO56-303] POST /api/orders/pedidos, nivel de acceso: cliente
+  [GATEWAY] [WEB-MXFAUO56-303] Secret Manager entrego los secretos del gateway
+  [GATEWAY] [WEB-MXFAUO56-303] Ruta protegida, se pide validacion del token al Auth Service
+  [GATEWAY] [WEB-MXFAUO56-303] Auth Service valido el token: usuario ana, roles ['cliente']
+  [GATEWAY] [WEB-MXFAUO56-303] Enrutando a orders: http://127.0.0.1:9100/pedidos
+  [GATEWAY] [WEB-MXFAUO56-303] Respuesta de orders: 200
+  [AUTH] [WEB-MXFAUO56-303] Autorizacion pedida por el gateway: token activo de 'ana', roles ['cliente']
+  [INVENTORY] [WEB-MXFAUO56-303] Firma valida, llamada permitida (origen: orders)
+  [INVENTORY] [WEB-MXFAUO56-303] MongoDB ofiexpress_inventory.productos: stock de SKU-001 descontado en 2
+  [ORDERS] [WEB-MXFAUO56-303] Firma valida, llamada permitida (origen: gateway)
+  [ORDERS] [WEB-MXFAUO56-303] MongoDB ofiexpress_orders.pedidos: insertado ORD-30D42413 de USR-001, total 3780, estado pagado
+  [PAYMENTS] [WEB-MXFAUO56-303] Firma valida, llamada permitida (origen: orders)
+  [PAYMENTS] [WEB-MXFAUO56-303] MongoDB ofiexpress_payments.pagos: insertado PAY-ORD-30D42413, monto 3780, estado aprobado
+
+Lectura de MongoDB despues de la accion:
+  ofiexpress_orders.pedidos con filtro {'order_id': 'ORD-30D42413'}: 1 documento(s)
+    {'order_id': 'ORD-30D42413', 'user_id': 'USR-001', 'items': [{'sku': 'SKU-001', 'cantidad': 2, 'precio_unitario': 1890}], 'total': 3780, 'estado': 'pagado', 'request_id': 'WEB-MXFAUO56-303'}
+  ofiexpress_payments.pagos con filtro {'order_id': 'ORD-30D42413'}: 1 documento(s)
+    {'payment_id': 'PAY-ORD-30D42413', 'monto': 3780, 'estado': 'aprobado', 'request_id': 'WEB-MXFAUO56-303'}
+  ofiexpress_inventory.productos con filtro {'sku': 'SKU-001'}: 1 documento(s)
+    {'sku': 'SKU-001', 'stock': 48}
+

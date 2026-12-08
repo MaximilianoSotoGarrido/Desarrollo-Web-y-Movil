@@ -1,0 +1,24 @@
+Evidencia E13, prueba P14, ejecucion RUN01
+Fecha y hora: 2026-12-08 19:59:25 -0300
+Version del codigo: commit 3e523b3
+Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
+Ejecutor: Maximiliano Soto Garrido
+
+Lo que mostro la pagina:
+En Mi cuenta se presiona Cerrar sesión. La pagina oculta los datos y muestra 'Debes iniciar sesión para ver tu cuenta. Ir a Productos para acceder' y 'Cerraste tu sesión.'. El token ya no esta guardado en el navegador. Para comprobar que el token quedo revocado en el servidor, desde la consola del navegador se uso el token anterior en una consulta de pedidos con el codigo WEB-REUSO-TOKEN-1 y el gateway respondio 401.
+
+Registros del backend con el codigo de seguimiento WEB-MXFAX1PI-697:
+  [GATEWAY] [WEB-MXFAX1PI-697] Secret Manager entrego los secretos del gateway
+  [GATEWAY] [WEB-MXFAX1PI-697] Sesion cerrada a pedido del usuario
+  [AUTH] [WEB-MXFAX1PI-697] Sesion cerrada, token revocado
+
+Registros del backend con el codigo de seguimiento WEB-REUSO-TOKEN-1:
+  [GATEWAY] [WEB-REUSO-TOKEN-1] GET /api/orders/pedidos, nivel de acceso: cliente
+  [GATEWAY] [WEB-REUSO-TOKEN-1] Secret Manager entrego los secretos del gateway
+  [GATEWAY] [WEB-REUSO-TOKEN-1] Ruta protegida, se pide validacion del token al Auth Service
+  [GATEWAY] [WEB-REUSO-TOKEN-1] Auth Service informo token invalido o expirado
+  [AUTH] [WEB-REUSO-TOKEN-1] Autorizacion pedida por el gateway: token desconocido, inactivo
+
+Lectura de MongoDB despues de la accion:
+  ofiexpress_identity.sesiones con filtro {'username': 'ana'}: 0 documento(s)
+

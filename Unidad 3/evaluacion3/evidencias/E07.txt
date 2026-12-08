@@ -1,0 +1,27 @@
+Evidencia E07, prueba P06, ejecucion RUN01
+Fecha y hora: 2026-12-08 19:57:55 -0300
+Version del codigo: commit 3e523b3
+Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
+Ejecutor: Maximiliano Soto Garrido
+
+Lo que mostro la pagina:
+Con sesion de ana se agrega Calculadora Científica y se sube la cantidad a 21 con el boton +. Al confirmar, la pagina muestra 'No se pudo reservar SKU-006: Stock insuficiente. Tu pedido se mantiene, intenta nuevamente.' y 'Código de seguimiento: WEB-MXFAV386-726'.
+
+Registros del backend con el codigo de seguimiento WEB-MXFAV386-726:
+  [GATEWAY] [WEB-MXFAV386-726] POST /api/orders/pedidos, nivel de acceso: cliente
+  [GATEWAY] [WEB-MXFAV386-726] Secret Manager entrego los secretos del gateway
+  [GATEWAY] [WEB-MXFAV386-726] Ruta protegida, se pide validacion del token al Auth Service
+  [GATEWAY] [WEB-MXFAV386-726] Auth Service valido el token: usuario ana, roles ['cliente']
+  [GATEWAY] [WEB-MXFAV386-726] Enrutando a orders: http://127.0.0.1:9100/pedidos
+  [GATEWAY] [WEB-MXFAV386-726] Respuesta de orders: 409
+  [AUTH] [WEB-MXFAV386-726] Autorizacion pedida por el gateway: token activo de 'ana', roles ['cliente']
+  [INVENTORY] [WEB-MXFAV386-726] Firma valida, llamada permitida (origen: orders)
+  [INVENTORY] [WEB-MXFAV386-726] MongoDB ofiexpress_inventory.productos: stock insuficiente para SKU-006
+  [ORDERS] [WEB-MXFAV386-726] Firma valida, llamada permitida (origen: gateway)
+  [ORDERS] [WEB-MXFAV386-726] Reserva fallida, se devuelve el stock ya reservado
+
+Lectura de MongoDB despues de la accion:
+  ofiexpress_inventory.productos con filtro {'sku': 'SKU-006'}: 1 documento(s)
+    {'sku': 'SKU-006', 'stock': 20}
+  ofiexpress_orders.pedidos con filtro {'items.sku': 'SKU-006'}: 0 documento(s)
+

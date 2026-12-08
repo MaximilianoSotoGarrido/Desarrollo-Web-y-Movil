@@ -1,0 +1,27 @@
+Evidencia E15, prueba P11, ejecucion RUN01
+Fecha y hora: 2026-12-08 19:59:51 -0300
+Version del codigo: commit 3e523b3
+Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
+Ejecutor: Maximiliano Soto Garrido
+
+Lo que mostro la pagina:
+Se inicia sesion con pedro y se abre Mi cuenta. Mis datos muestra 'Pedro Soto, pedro@correo.cl, Los Olmos 456, Maipu'. Mis pedidos muestra 'Todavía no tienes pedidos. Ir al catálogo' con 'Código de seguimiento: WEB-MXFAXM92-213'. No aparece ninguno de los 2 pedidos de ana (ORD-30D42413 y ORD-765A19F0).
+
+Registros del backend con el codigo de seguimiento WEB-MXFAXM92-213:
+  [GATEWAY] [WEB-MXFAXM92-213] POST /api/graphql
+  [GATEWAY] [WEB-MXFAXM92-213] Secret Manager entrego los secretos del gateway
+  [GATEWAY] [WEB-MXFAXM92-213] Ruta protegida, se pide validacion del token al Auth Service
+  [GATEWAY] [WEB-MXFAXM92-213] Auth Service valido el token: usuario pedro, roles ['cliente']
+  [GATEWAY] [WEB-MXFAXM92-213] Enrutando a GraphQL Gateway: http://127.0.0.1:8090/graphql
+  [GATEWAY] [WEB-MXFAXM92-213] Respuesta del GraphQL Gateway: 200
+  [AUTH] [WEB-MXFAXM92-213] Autorizacion pedida por el gateway: token activo de 'pedro', roles ['cliente']
+  [ORDERS] [WEB-MXFAXM92-213] Firma valida, llamada permitida (origen: graphql)
+  [ORDERS] [WEB-MXFAXM92-213] MongoDB ofiexpress_orders.pedidos: consulta de pedidos de USR-002, 0 encontrados
+  [GRAPHQL] [WEB-MXFAXM92-213] Firma valida, consulta de USR-002
+  [GRAPHQL] [WEB-MXFAXM92-213] orders entrego 0 pedidos de USR-002
+
+Lectura de MongoDB despues de la accion:
+  ofiexpress_orders.pedidos con filtro {}: 2 documento(s)
+    {'order_id': 'ORD-30D42413', 'user_id': 'USR-001'}
+    {'order_id': 'ORD-765A19F0', 'user_id': 'USR-001'}
+

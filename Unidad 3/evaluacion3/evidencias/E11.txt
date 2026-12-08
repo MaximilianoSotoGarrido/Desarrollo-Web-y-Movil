@@ -1,0 +1,24 @@
+Evidencia E11, prueba P13, ejecucion RUN01
+Fecha y hora: 2026-12-08 19:58:50 -0300
+Version del codigo: commit 3e523b3
+Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
+Ejecutor: Maximiliano Soto Garrido
+
+Lo que mostro la pagina:
+En Mi cuenta, la seccion Mis datos muestra 'Nombre: Ana Rivas', 'Correo: ana@correo.cl', 'Dirección: Av. Maipu 1234, Maipu' y 'Código de seguimiento: WEB-MXFAW8HP-295'.
+
+Registros del backend con el codigo de seguimiento WEB-MXFAW8HP-295:
+  [GATEWAY] [WEB-MXFAW8HP-295] GET /api/clients/perfil, nivel de acceso: cliente
+  [GATEWAY] [WEB-MXFAW8HP-295] Secret Manager entrego los secretos del gateway
+  [GATEWAY] [WEB-MXFAW8HP-295] Ruta protegida, se pide validacion del token al Auth Service
+  [GATEWAY] [WEB-MXFAW8HP-295] Auth Service valido el token: usuario ana, roles ['cliente']
+  [GATEWAY] [WEB-MXFAW8HP-295] Enrutando a clients: http://127.0.0.1:9200/perfil
+  [GATEWAY] [WEB-MXFAW8HP-295] Respuesta de clients: 200
+  [AUTH] [WEB-MXFAW8HP-295] Autorizacion pedida por el gateway: token activo de 'ana', roles ['cliente']
+  [CLIENTS] [WEB-MXFAW8HP-295] Firma valida, llamada permitida (origen: gateway)
+  [CLIENTS] [WEB-MXFAW8HP-295] MongoDB ofiexpress_clients.clientes: lectura del perfil de USR-001
+
+Lectura de MongoDB despues de la accion:
+  ofiexpress_clients.clientes con filtro {'user_id': 'USR-001'}: 1 documento(s)
+    {'user_id': 'USR-001', 'nombre': 'Ana Rivas', 'email': 'ana@correo.cl', 'direccion': 'Av. Maipu 1234, Maipu'}
+
