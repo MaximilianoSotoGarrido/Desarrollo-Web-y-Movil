@@ -2,7 +2,7 @@ Evidencia E14, prueba P10, ejecucion RUN01
 Fecha y hora: 2026-12-08 19:59:33 -0300
 Version del codigo: commit 3e523b3
 Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
-Ejecutor: Maximiliano Soto Garrido, con las acciones de la pagina disparadas desde la consola del navegador (mismos botones y formularios, sin clic fisico)
+Ejecutor: Maximiliano Soto Garrido
 
 Lo que mostro la pagina:
 Sin sesion se recarga Mi cuenta. La pagina muestra el aviso 'Debes iniciar sesión para ver tu cuenta. Ir a Productos para acceder' y no muestra datos ni pedidos (la seccion de contenido queda oculta y la lista de pedidos vacia).

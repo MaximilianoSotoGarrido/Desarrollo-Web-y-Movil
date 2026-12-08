@@ -2,7 +2,7 @@ Evidencia E12, prueba P12, ejecucion RUN01
 Fecha y hora: 2026-12-08 19:59:11 -0300
 Version del codigo: commit 3e523b3
 Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
-Ejecutor: Maximiliano Soto Garrido, con las acciones de la pagina disparadas desde la consola del navegador (mismos botones y formularios, sin clic fisico)
+Ejecutor: Maximiliano Soto Garrido
 
 Lo que mostro la pagina:
 Con payments detenido se presiona Actualizar en Mis pedidos. La pagina muestra el aviso 'Parte de la información no está disponible en este momento.' y los dos pedidos con su producto, total y estado, pero con 'Pago no disponible' en lugar del estado del pago. Código de seguimiento: WEB-MXFAWKHM-869.

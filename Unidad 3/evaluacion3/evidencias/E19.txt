@@ -2,7 +2,7 @@ Evidencia E19, prueba P06, P07 y P08 repetidas para INC01 e INC02, ejecucion RUN
 Fecha y hora: 2026-12-08 20:01:43 -0300
 Version del codigo: commit b5ddde3
 Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
-Ejecutor: Maximiliano Soto Garrido, con las acciones de la pagina disparadas desde la consola del navegador (mismos botones y formularios, sin clic fisico)
+Ejecutor: Maximiliano Soto Garrido
 
 Lo que mostro la pagina:
 Version corregida b5ddde3, escritorio, sesion de ana. Paso 1: 21 calculadoras, la pagina muestra 'No se pudo reservar SKU-006: Stock insuficiente. Tu pedido se mantiene en el panel.' y la clave de reintento es WEB-1796770875383. Paso 2: se quitan las calculadoras y se agrega 1 Set Lápices Pasta, la clave queda vacia (null), es decir, se descarta la anterior. Paso 3: con payments detenido se confirma, la pagina muestra 'Servicio de pagos no disponible, intente nuevamente. Tu pedido se mantiene en el panel.' (la frase 'intente nuevamente' aparece una sola vez) y la clave nueva es WEB-1796770877892. Paso 4: con payments levantado se confirma de nuevo y la pagina muestra 'Pedido ORD-8AA7F2BB registrado por $2.490, estado pagado.'

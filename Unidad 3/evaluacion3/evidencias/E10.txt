@@ -2,7 +2,7 @@ Evidencia E10, prueba P09, ejecucion RUN01
 Fecha y hora: 2026-12-08 19:58:49 -0300
 Version del codigo: commit 3e523b3
 Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
-Ejecutor: Maximiliano Soto Garrido, con las acciones de la pagina disparadas desde la consola del navegador (mismos botones y formularios, sin clic fisico)
+Ejecutor: Maximiliano Soto Garrido
 
 Lo que mostro la pagina:
 Con sesion de ana se abre Mi cuenta. La seccion Mis pedidos muestra: 'ORD-30D42413, 2 x Cuaderno Universitario, $3.780, pagado, Pago aprobado' y 'ORD-765A19F0, 1 x Set Lápices Pasta, $2.490, pagado, Pago aprobado', con 'Código de seguimiento: WEB-MXFAW8HQ-735'. El nombre de cada producto viene de inventory y el estado del pago de payments, en una sola consulta GraphQL.

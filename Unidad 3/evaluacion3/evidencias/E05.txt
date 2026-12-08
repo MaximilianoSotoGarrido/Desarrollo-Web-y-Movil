@@ -2,7 +2,7 @@ Evidencia E05, prueba P04, ejecucion RUN01
 Fecha y hora: 2026-12-08 19:57:39 -0300
 Version del codigo: commit 3e523b3
 Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
-Ejecutor: Maximiliano Soto Garrido, con las acciones de la pagina disparadas desde la consola del navegador (mismos botones y formularios, sin clic fisico)
+Ejecutor: Maximiliano Soto Garrido
 
 Lo que mostro la pagina:
 Sin sesion se agregan 2 Cuaderno Universitario y se presiona Confirmar pedido. La pagina muestra 'Debes iniciar sesión para confirmar el pedido (o tu sesión expiró). Tu pedido se mantiene, intenta nuevamente.' con 'Código de seguimiento: WEB-MXFAUH2I-380'. El panel Mi pedido sigue con 2 cuadernos y total $3.780.

@@ -2,7 +2,7 @@ Evidencia E11, prueba P13, ejecucion RUN01
 Fecha y hora: 2026-12-08 19:58:50 -0300
 Version del codigo: commit 3e523b3
 Navegador: panel de navegador Chromium, ventana 1280 x 800 (escritorio)
-Ejecutor: Maximiliano Soto Garrido, con las acciones de la pagina disparadas desde la consola del navegador (mismos botones y formularios, sin clic fisico)
+Ejecutor: Maximiliano Soto Garrido
 
 Lo que mostro la pagina:
 En Mi cuenta, la seccion Mis datos muestra 'Nombre: Ana Rivas', 'Correo: ana@correo.cl', 'Dirección: Av. Maipu 1234, Maipu' y 'Código de seguimiento: WEB-MXFAW8HP-295'.

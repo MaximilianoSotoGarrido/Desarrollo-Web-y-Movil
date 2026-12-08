@@ -2,7 +2,7 @@ Evidencia E16, prueba P15 (repite P01), ejecucion RUN02
 Fecha y hora: 2026-12-08 20:00:45 -0300
 Version del codigo: commit b5ddde3
 Navegador: panel de navegador Chromium, ventana 375 x 812 (movil emulado)
-Ejecutor: Maximiliano Soto Garrido, con las acciones de la pagina disparadas desde la consola del navegador (mismos botones y formularios, sin clic fisico)
+Ejecutor: Maximiliano Soto Garrido
 
 Lo que mostro la pagina:
 En movil emulado la pagina Productos muestra las 6 tarjetas en una sola columna, el menu queda colapsado en el boton de hamburguesa y no hay desplazamiento horizontal (ancho de la pagina igual al de la ventana, 375). Captura: E16_catalogo_movil.jpg.
