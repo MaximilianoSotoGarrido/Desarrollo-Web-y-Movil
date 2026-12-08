@@ -97,6 +97,7 @@ const agregarAlPedido = (sku) => {
     const prod = productos.find((p) => p.sku === sku);
     pedido.push({ sku: prod.sku, nombre: prod.nombre, precio: prod.precio, cantidad: 1 });
   }
+  claveIdempotencia = null;  // el pedido cambió: un nuevo envío es otro pedido
   document.getElementById("resultadoPedido").innerHTML = "";
   mostrarPedido();
 };
@@ -107,6 +108,7 @@ const cambiarCantidad = (sku, cambio) => {
   if (item.cantidad <= 0) {
     pedido = pedido.filter((p) => p.sku !== sku);
   }
+  claveIdempotencia = null;  // el pedido cambió: un nuevo envío es otro pedido
   mostrarPedido();
 };
 
@@ -236,7 +238,7 @@ const confirmarPedido = async () => {
     const mensajeError = err.message === "Failed to fetch" ? "No se pudo conectar con el servidor" : err.message;
     resultado.innerHTML = `
       <div class="alert alert-danger mb-0">
-        <i class="fa fa-times-circle me-2"></i>${mensajeError}. Tu pedido se mantiene, intenta nuevamente.
+        <i class="fa fa-times-circle me-2"></i>${mensajeError}. Tu pedido se mantiene en el panel.
         ${idSolicitud ? textoSeguimiento(idSolicitud) : ""}
       </div>`;
   }
