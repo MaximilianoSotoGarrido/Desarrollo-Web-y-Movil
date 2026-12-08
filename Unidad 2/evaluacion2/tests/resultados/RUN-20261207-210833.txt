@@ -1,0 +1,46 @@
+Ejecucion: RUN-20261207-210833 (pruebas de integracion)
+Fecha y hora: 2026-12-07 21:08:33 -0300
+Commit: 6821e33
+Entorno: local Windows, servicios en 127.0.0.1, MongoDB local
+
+[PASS] P01 catalogo publico sin token -> status=200
+[PASS] P02 el gateway devuelve X-Request-ID -> X-Request-ID=REQ-2740821724
+[PASS] P03 ruta protegida sin token rechazada -> status=401
+[PASS] P04 token inventado rechazado -> status=401
+[PASS] P05 login correcto (ana) -> status=200
+[PASS] P06 login con clave incorrecta rechazado -> status=401
+[PASS] P07 clave guardada como hash scrypt (no texto plano) -> MongoDB ofiexpress_identity.usuarios: campo password_hash con formato scrypt$sal$hash
+[PASS] P08 perfil propio con token -> status=200
+[PASS] P09 registro de cliente nuevo -> status=201
+[PASS] P10 registro con usuario repetido rechazado -> status=409
+[PASS] P11a el cliente nuevo inicia sesion y ve su perfil -> status=200
+[PASS] P11b enviar roles=operador en el registro no da permisos de operador -> status=403
+[PASS] P12 crear pedido: total y estado correctos -> status=200 order_id=ORD-253A6313 total=3780
+[PASS] P13 el pedido queda en MongoDB con el mismo X-Request-ID de la respuesta -> X-Request-ID=REQ-4E90FE7D3E request_id_en_bd=REQ-4E90FE7D3E
+[PASS] P14 precio enviado por el navegador se ignora (total oficial 4290) -> total=4290
+[PASS] P15 reintento idempotente: mismo order_id, no se crea otro pedido -> reintento=True
+[PASS] P16 pago no duplicado por reintento (1 pedido y 1 pago en MongoDB) -> pedidos=1 pagos=1
+[PASS] P17 consulta de pedido propio -> status=200
+[PASS] P18 pedido ajeno no se revela (404) -> status=404
+[PASS] P19 consulta de pago propio -> status=200
+[PASS] P20 pago ajeno no se revela (404) -> status=404
+[PASS] P21 el navegador no puede crear pagos (ruta no publicada, 404) -> status=404
+[PASS] P22 el navegador no puede reservar stock sin pedido (404) -> status=404
+[PASS] P23 cliente NO puede crear producto (403) -> status=403
+[PASS] P24 cliente NO puede eliminar producto (403) -> status=403
+[PASS] P25 operador SI puede crear producto (201) -> status=201
+[PASS] P26 pedido sin stock rechazado (409) y stock sin cambios -> status=409 stock antes=20 despues=20
+[PASS] P27 stock de SKU-001 descontado una sola vez (de 50 a 48) -> stock=48
+[PASS] P28 inventory directo sin firma rechazado (403) -> status=403
+[PASS] P29 orders directo con firma falsa e identidad inventada rechazado (403) -> status=403
+[PASS] P30 auth directo sin secreto del gateway rechazado (403) -> status=403
+[PASS] P31 graphql directo con identidad inventada rechazado (403) -> status=403
+[PASS] P32 secret manager rechaza token inventado (403) -> status=403
+[PASS] P33 el token de inventory no puede leer el secreto del gateway (403) -> status=403
+[PASS] P34 GraphQL agrega inventory, orders y payments en una consulta -> status=200 pedidos=2 pago={'estado': 'aprobado', 'monto': 3780}
+[PASS] P35 GraphQL sin token rechazado (401) -> status=401
+[PASS] P36 GraphQL rechaza consulta que excede la profundidad maxima (3) -> status=400
+[PASS] P37 GraphQL respeta la propiedad: pedro no ve pedidos de ana -> pedidos de pedro=0
+[PASS] P38 despues de cerrar sesion el token ya no sirve (401) -> logout=200 uso_posterior=401
+
+Resumen: 39/39 PASS, 0 FALLA
