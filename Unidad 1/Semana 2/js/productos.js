@@ -1,9 +1,7 @@
 // JS ES6+ - Catálogo dinámico, filtro y pedido de OfiExpress (Caso 37)
-// Integración: todas las llamadas van al API Gateway, nunca directo a los servicios
+// Integración: todas las llamadas van al API Gateway con llamarGateway (js/api.js)
 // Consulta: catálogo público desde inventory
 // Acción:   login en el Auth Service y confirmación del pedido en orders
-
-const API_GATEWAY = "http://localhost:8000";
 
 let productos = [];   // datos recibidos del gateway
 let pedido = [];      // productos agregados: { sku, nombre, precio, cantidad }
@@ -27,12 +25,11 @@ const cargarProductos = async () => {
   mostrarEstado(contenedor, "fa-spinner fa-spin", "Cargando productos...");
 
   try {
-    const respuesta = await fetch(`${API_GATEWAY}/api/inventory/productos`);
+    const { respuesta, datos } = await llamarGateway("/api/inventory/productos");
     if (!respuesta.ok) {
       throw new Error(`Respuesta ${respuesta.status}`);
     }
-    const respuestaAPI = await respuesta.json();
-    productos = respuestaAPI.productos;
+    productos = datos.productos;
     mostrarProductos(productos);
   } catch (err) {
     // Estado de error visible para el usuario, con opción de reintentar
@@ -166,16 +163,12 @@ const iniciarSesion = async (evento) => {
   };
 
   try {
-    const respuesta = await fetch(`${API_GATEWAY}/api/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(datos)
-    });
+    const { respuesta, datos: respuestaAPI, idSolicitud } = await llamarGateway("/api/auth/login", "POST", datos);
     if (!respuesta.ok) {
-      mensaje.innerHTML = `<div class="alert alert-danger py-2 mb-0">Usuario o contraseña incorrectos.</div>`;
+      mensaje.innerHTML = `<div class="alert alert-danger py-2 mb-0">Usuario o contraseña incorrectos.
+        ${textoSeguimiento(idSolicitud)}</div>`;
       return;
     }
-    const respuestaAPI = await respuesta.json();
     sessionStorage.setItem("token", respuestaAPI.access_token);
     sessionStorage.setItem("usuario", datos.username);
     mensaje.innerHTML = "";
@@ -189,8 +182,11 @@ const iniciarSesion = async (evento) => {
 
 const mostrarSesion = () => {
   const usuario = sessionStorage.getItem("usuario");
+  const btnAcceder = document.getElementById("btnAcceder");
   if (usuario) {
-    document.getElementById("btnAcceder").innerHTML = `<i class="fa fa-user me-1"></i> ${usuario}`;
+    btnAcceder.innerHTML = `<i class="fa fa-user me-1"></i> ${usuario}`;
+  } else {
+    btnAcceder.innerHTML = `<i class="fa fa-user me-1"></i> Acceder`;
   }
 };
 
@@ -209,23 +205,17 @@ const confirmarPedido = async () => {
     idempotency_key: claveIdempotencia
   };
 
-  // El token solo se envía si el usuario inició sesión
-  const cabeceras = { "Content-Type": "application/json" };
-  const token = sessionStorage.getItem("token");
-  if (token) {
-    cabeceras["Authorization"] = `Bearer ${token}`;
-  }
-
+  // llamarGateway agrega el token si el usuario inició sesión
+  let idSolicitud = "";
   try {
-    const respuesta = await fetch(`${API_GATEWAY}/api/orders/pedidos`, {
-      method: "POST",
-      headers: cabeceras,
-      body: JSON.stringify(datos)
-    });
-    const respuestaAPI = await respuesta.json();
+    const llamada = await llamarGateway("/api/orders/pedidos", "POST", datos);
+    const respuesta = llamada.respuesta;
+    const respuestaAPI = llamada.datos;
+    idSolicitud = llamada.idSolicitud;
 
     if (respuesta.status === 401) {
-      throw new Error("Debes iniciar sesión para confirmar el pedido");
+      mostrarSesion();
+      throw new Error("Debes iniciar sesión para confirmar el pedido (o tu sesión expiró)");
     }
     if (!respuesta.ok) {
       throw new Error(respuestaAPI.detail || "El servicio de pedidos no respondió");
@@ -234,16 +224,20 @@ const confirmarPedido = async () => {
     resultado.innerHTML = `
       <div class="alert alert-success mb-0">
         <i class="fa fa-check-circle me-2"></i>Pedido ${respuestaAPI.order_id} registrado
-        por ${formatoPrecio(respuestaAPI.total)}, estado ${respuestaAPI.estado}
+        por ${formatoPrecio(respuestaAPI.total)}, estado ${respuestaAPI.estado}.
+        <a href="cuenta.php" class="alert-link">Ver en Mi cuenta</a>
+        ${textoSeguimiento(idSolicitud)}
       </div>`;
     pedido = [];
     claveIdempotencia = null;
     mostrarPedido();
   } catch (err) {
     // El pedido se conserva para que el usuario pueda reintentar
+    const mensajeError = err.message === "Failed to fetch" ? "No se pudo conectar con el servidor" : err.message;
     resultado.innerHTML = `
       <div class="alert alert-danger mb-0">
-        <i class="fa fa-times-circle me-2"></i>${err.message}. Tu pedido se mantiene, intenta nuevamente.
+        <i class="fa fa-times-circle me-2"></i>${mensajeError}. Tu pedido se mantiene, intenta nuevamente.
+        ${idSolicitud ? textoSeguimiento(idSolicitud) : ""}
       </div>`;
   }
   btnConfirmar.disabled = false;

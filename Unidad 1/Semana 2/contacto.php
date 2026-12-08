@@ -45,6 +45,9 @@
             <li class="nav-item">
               <a class="nav-link active" href="contacto.php">Contacto</a>
             </li>
+            <li class="nav-item">
+              <a class="nav-link" href="cuenta.php">Mi cuenta</a>
+            </li>
           </ul>
           <button class="btn btn-outline-warning" type="button" data-bs-toggle="modal" data-bs-target="#loginModal">
             <i class="fa fa-user me-1"></i> Acceder

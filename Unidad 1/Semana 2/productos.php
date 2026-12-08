@@ -47,6 +47,9 @@
             <li class="nav-item">
               <a class="nav-link" href="contacto.php">Contacto</a>
             </li>
+            <li class="nav-item">
+              <a class="nav-link" href="cuenta.php">Mi cuenta</a>
+            </li>
           </ul>
           <button class="btn btn-outline-warning" type="button" id="btnAcceder" data-bs-toggle="modal" data-bs-target="#loginModal">
             <i class="fa fa-user me-1"></i> Acceder
@@ -152,6 +155,7 @@
 
   <!-- Scripts al final del documento (Regla Critica JS DOM) -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/api.js"></script>
   <script src="js/productos.js"></script>
 </body>
 </html>
